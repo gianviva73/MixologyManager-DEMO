@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixology Manager per il locale</title>
+<style>
+:root{
+  --wood:#241407; --wood2:#3a2110; --green:#173d2c; --green2:#0f2b1f;
+  --bordeaux:#5b1f24; --brass:#c49a4a; --brass2:#e3c47c; --cream:#f6ead2;
+  --paper:#fbf3df; --ink:#2b1c0e; --muted:#6d583c; --red:#8c2f2f; --ok:#2e6b45;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:Georgia,'Times New Roman',serif;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 118px),
+    repeating-linear-gradient(0deg, rgba(255,214,150,.035) 0 3px, transparent 3px 9px),
+    linear-gradient(160deg,#2e1a09,#1c0f05 55%,#120a04);
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hero{
+  background:
+    radial-gradient(ellipse at 50% -40%, rgba(227,196,124,.35), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(196,154,74,.06) 0 2px, transparent 2px 14px),
+    linear-gradient(180deg,var(--green),var(--green2));
+  color:var(--cream); text-align:center; padding:34px 18px 26px;
+  border-bottom:4px double var(--brass); position:relative;
+}
+.hero:before,.hero:after{content:"◆ ◆ ◆"; color:var(--brass); letter-spacing:14px; display:block; font-size:13px}
+.hero h1{
+  margin:10px 0 4px; font-size:clamp(34px,6vw,62px); letter-spacing:2px; font-weight:700;
+  text-transform:uppercase; color:#fff3d6; text-shadow:0 2px 0 #000,0 0 26px rgba(227,196,124,.35);
+}
+.hero .sub{font-style:italic; font-size:clamp(16px,2.4vw,21px); color:var(--brass2); margin:4px 0 16px}
+.rule{display:flex;align-items:center;gap:12px;max-width:640px;margin:14px auto;color:var(--brass)}
+.rule:before,.rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--brass),transparent)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pill{border:1px solid var(--brass);border-radius:999px;padding:7px 16px;background:rgba(0,0,0,.28);color:var(--cream);font-size:15px}
+.pill b{color:var(--brass2)}
+nav.tabs{
+  position:sticky;top:0;z-index:40;display:flex;gap:6px;overflow-x:auto;padding:10px;
+  background:linear-gradient(180deg,#2c1a0b,#1d1107);border-bottom:2px solid var(--brass);
+  scrollbar-width:thin;
+}
+nav.tabs button{
+  flex:1 0 auto;min-height:48px;padding:10px 16px;border:1px solid #7a5a28;border-radius:4px;
+  background:linear-gradient(180deg,#4a2d15,#33200f);color:var(--cream);
+  letter-spacing:1px;text-transform:uppercase;font-size:14px;
+}
+nav.tabs button.active{background:linear-gradient(180deg,var(--bordeaux),#3f1419);border-color:var(--brass2);color:#ffe9b8}
+main{max-width:1240px;margin:0 auto;padding:20px 14px 60px}
+section.tab{display:none}
+section.tab.active{display:block}
+.panel{
+  background:
+    repeating-linear-gradient(0deg, rgba(120,84,40,.045) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg,var(--paper),#f1e2c4);
+  border:2px solid var(--brass);outline:1px solid #7a5a28;outline-offset:4px;
+  border-radius:6px;box-shadow:var(--shadow);padding:22px;margin:14px 4px 24px;position:relative;
+}
+.panel h2{margin:0 0 6px;font-size:30px;letter-spacing:1px;color:var(--green2);text-transform:uppercase}
+.panel h3{color:var(--bordeaux);margin:20px 0 8px}
+.lead{color:var(--muted);font-style:italic;margin:0 0 16px;font-size:17px}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:14px 0}
+label{font-size:14px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+input,select,textarea{
+  width:100%;min-height:48px;padding:11px 13px;border:1.5px solid #a07c3f;border-radius:4px;
+  background:#fffaf0;color:var(--ink);font-size:17px;
+}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(196,154,74,.55);border-color:var(--bordeaux)}
+.btn{
+  min-height:48px;padding:11px 20px;border-radius:4px;border:1.5px solid var(--brass);
+  background:linear-gradient(180deg,var(--green),var(--green2));color:#ffeec4;
+  letter-spacing:.8px;text-transform:uppercase;font-size:15px;box-shadow:0 3px 0 #00000055;
+}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.wine{background:linear-gradient(180deg,var(--bordeaux),#3f1419)}
+.btn.light{background:linear-gradient(180deg,#fff6df,#e8d3a8);color:var(--ink)}
+.btn.small{min-height:42px;padding:8px 13px;font-size:13px}
+.counter{font-size:18px;margin:8px 0}.counter b{color:var(--bordeaux);font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px}
+.card{
+  background:linear-gradient(180deg,#fffaf0,#f4e6c8);border:1.5px solid #b18d4e;border-radius:5px;
+  padding:18px;box-shadow:0 5px 14px rgba(60,35,5,.22);position:relative;overflow:hidden;
+}
+.card:before{content:"";position:absolute;inset:6px;border:1px solid rgba(154,116,55,.5);pointer-events:none;border-radius:3px}
+.card h3{margin:2px 0 4px;font-size:24px;color:var(--green2);line-height:1.15}
+.cat{color:var(--bordeaux);text-transform:uppercase;letter-spacing:1.4px;font-size:12.5px}
+.meta{color:var(--muted);font-size:15px;margin:7px 0;line-height:1.45}
+.ings{font-size:15.5px;line-height:1.5;margin:10px 0;padding-left:18px}
+.money{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tag{border:1px solid #b18d4e;background:#fff3d6;border-radius:999px;padding:4px 11px;font-size:14px}
+.tag.good{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--red);border-color:var(--red)}
+.card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+table{width:100%;border-collapse:collapse;background:#fffaf0;font-size:16px}
+th{background:var(--green);color:#ffeec4;text-align:left;padding:11px;letter-spacing:.5px}
+td{padding:8px 10px;border-bottom:1px solid #ddc491;vertical-align:middle}
+tr:nth-child(even) td{background:#f7ecd2}
+td input{min-height:42px;padding:7px 9px;font-size:16px}
+.tablewrap{overflow-x:auto;border:1.5px solid #b18d4e;border-radius:5px}
+.alert{background:#f8e3d8;border:1.5px solid var(--red);color:#5f1d1d;border-radius:5px;padding:14px 16px;margin:12px 0;font-size:17px}
+.okbox{background:#e4efdd;border:1.5px solid var(--ok);color:#21492f;border-radius:5px;padding:14px 16px;margin:12px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.modal{position:fixed;inset:0;background:rgba(10,5,2,.78);z-index:80;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:18px 10px}
+.modal.open{display:flex}
+.sheet{
+  width:min(760px,100%);background:linear-gradient(180deg,var(--paper),#efe0bd);
+  border:3px double var(--brass);border-radius:7px;padding:26px;box-shadow:var(--shadow);position:relative;
+}
+.sheet h2{margin:0 44px 4px 0;font-size:34px;color:var(--green2)}
+.close{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--brass);background:var(--bordeaux);color:#ffeec4;font-size:22px}
+.dose-row{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px dotted #b18d4e}
+.big{font-size:21px}.center{text-align:center}
+.quizopt{display:block;width:100%;text-align:left;margin:9px 0;min-height:54px;padding:13px 16px;font-size:18px;
+  background:#fffaf0;border:1.5px solid #b18d4e;border-radius:5px;color:var(--ink)}
+.quizopt.correct{background:#dcebd2;border-color:var(--ok)} .quizopt.wrong{background:#f3d5cd;border-color:var(--red)}
+#printArea{
+  background:radial-gradient(ellipse at 50% 0,rgba(196,154,74,.18),transparent 55%),linear-gradient(180deg,#fffaf0,#f3e5c6);
+  border:3px double var(--brass);padding:38px 34px;text-align:center;margin-top:18px;
+}
+#printArea .venue{font-size:clamp(30px,5vw,46px);letter-spacing:3px;text-transform:uppercase;color:var(--green2);margin:6px 0}
+#printArea .menu-sub{font-style:italic;color:var(--bordeaux);font-size:20px}
+.menu-item{max-width:680px;margin:20px auto;text-align:left;display:grid;grid-template-columns:1fr auto;gap:4px 18px;border-bottom:1px dotted #b18d4e;padding-bottom:12px}
+.menu-item h4{margin:0;font-size:23px;color:var(--ink)} .menu-item .mp{font-size:21px;color:var(--bordeaux);font-weight:700}
+.menu-item p{margin:2px 0;color:var(--muted);font-style:italic;grid-column:1/-1}
+.lang-switch{display:flex;gap:0;justify-content:center;margin:0 auto 16px;width:max-content;border:1.5px solid var(--brass);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.35)}
+.lang-switch button{min-width:118px;min-height:48px;padding:10px 18px;border:0;background:transparent;color:var(--cream);letter-spacing:1px;text-transform:uppercase;font-size:15px}
+.lang-switch button.active{background:linear-gradient(180deg,var(--bordeaux),#3f1419);color:#ffe9b8}
+.lang-switch button+button{border-left:1px solid var(--brass)}
+@media(max-width:420px){.lang-switch button{min-width:104px;padding:10px 12px}}
+footer{color:#cbb27f;text-align:center;padding:26px 16px 40px;font-style:italic}
+.hidden{display:none!important}
+@media(max-width:760px){
+  .controls,.two,.three{grid-template-columns:1fr}
+  .panel{padding:17px 14px}.grid{grid-template-columns:1fr}
+  th,td{padding:8px 7px} .sheet{padding:20px 15px}
+}
+@media print{
+  body{background:#fff} body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%;box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Mixology Manager</h1>
+  <div class="sub">per il locale · ricette, costi, inventario e menu</div>
+  <div class="lang-switch" role="group" aria-label="Lingua / Language">
+    <button type="button" data-lang-btn="it" aria-pressed="true">Italiano</button>
+    <button type="button" data-lang-btn="en" aria-pressed="false">English</button>
+  </div>
+  <div class="rule">❦</div>
+  <div class="stats">
+    <span class="pill"><b id="statIba">102</b> cocktail IBA</span>
+    <span class="pill"><b>34</b> per categoria</span>
+    <span class="pill"><b id="statCustom">0</b> ricette del locale</span>
+    <span class="pill"><b id="statAlerts">0</b> riordini</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="cocktails" class="active">Cocktail</button>
+  <button data-tab="costi">Costi &amp; margini</button>
+  <button data-tab="inventario">Inventario</button>
+  <button data-tab="batch">Batch</button>
+  <button data-tab="menu">Menu</button>
+  <button data-tab="quiz">Quiz staff</button>
+  <button data-tab="ricette">Ricette mie</button>
+  <button data-tab="dati">Dati &amp; backup</button>
+</nav>
+
+<main>
+<section class="tab active" id="tab-cocktails">
+  <div class="panel">
+    <h2>Le ricette</h2>
+    <p class="lead">I 102 cocktail ufficiali IBA, più le creazioni del tuo locale. Tocca una scheda per dosi, costo e margine.</p>
+    <div class="controls">
+      <div><label for="q">Cerca nome o ingrediente</label><input id="q" type="search" placeholder="Es. Negroni, gin, lime…"></div>
+      <div><label for="fcat">Categoria</label><select id="fcat">
+        <option value="">Tutte le categorie</option>
+        <option>The Unforgettables</option><option>Contemporary Classics</option><option>New Era Drinks</option>
+        <option value="__custom">Ricette del locale</option>
+      </select></div>
+      <div><label for="fbase">Distillato base</label><select id="fbase"><option value="">Tutte le basi</option></select></div>
+    </div>
+    <div class="counter" id="counter"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-costi">
+  <div class="panel">
+    <h2>Costi &amp; margini</h2>
+    <p class="lead">Imposta quanto paghi ogni bottiglia e il suo formato: il costo di ogni drink, il food cost e il margine si aggiornano da soli. I valori iniziali sono indicativi, correggili con le tue fatture.</p>
+    <div class="controls" style="grid-template-columns:1fr">
+      <div><label for="costQ">Cerca ingrediente</label><input id="costQ" type="search" placeholder="Es. Gin, Campari, succo di lime…"></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Ingrediente</th><th>Costo bottiglia €</th><th>Formato ml</th><th>Costo al ml</th></tr></thead>
+      <tbody id="costBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-inventario">
+  <div class="panel">
+    <h2>Inventario &amp; riordini</h2>
+    <p class="lead">Segna quante bottiglie hai e la soglia minima: quando scendi sotto, l'ingrediente finisce nella lista ordini.</p>
+    <div id="alertBox"></div>
+    <h3>Lista ordini da fare</h3>
+    <div id="orderList" class="okbox">Nessun riordino necessario.</div>
+    <p><button class="btn light" id="copyOrders">Copia lista ordini</button></p>
+    <div class="controls" style="grid-template-columns:1fr">
+      <div><label for="invQ">Cerca ingrediente</label><input id="invQ" type="search" placeholder="Es. Vodka, Prosecco…"></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Ingrediente</th><th>Quantità in casa</th><th>Soglia minima</th><th>Stato</th></tr></thead>
+      <tbody id="invBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-batch">
+  <div class="panel">
+    <h2>Batch calculator</h2>
+    <p class="lead">Prepara il pre-batch per il servizio: scegli il cocktail e quanti drink vuoi ottenere.</p>
+    <div class="two">
+      <div><label for="batchSel">Cocktail</label><select id="batchSel"></select></div>
+      <div><label for="batchN">Numero di drink</label><input id="batchN" type="number" min="1" max="1000" value="20"></div>
+    </div>
+    <p style="margin-top:16px"><button class="btn" id="batchBtn">Calcola dosi totali</button></p>
+    <div id="batchOut"></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-menu">
+  <div class="panel">
+    <h2>Menu builder</h2>
+    <p class="lead">Aggiungi i cocktail dal catalogo con il pulsante “Nel menu”, poi rifinisci descrizioni e prezzi. L'anteprima qui sotto è pronta da stampare.</p>
+    <div class="two">
+      <div><label for="venueName">Nome del locale</label><input id="venueName" placeholder="Es. Bar Centrale"></div>
+      <div><label for="menuSub">Sottotitolo menu</label><input id="menuSub" placeholder="Es. Carta dei cocktail"></div>
+    </div>
+    <div id="menuEditor" style="margin-top:18px"></div>
+    <p><button class="btn wine" onclick="window.print()">Stampa il menu</button></p>
+    <div id="printArea"></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-quiz">
+  <div class="panel">
+    <h2>Quiz formazione staff</h2>
+    <p class="lead">Dieci domande generate dalle ricette IBA: basi, ingredienti, bicchieri e tecniche. Perfetto per i nuovi arrivati dietro al banco.</p>
+    <div id="quizBox">
+      <p class="center"><button class="btn wine" id="quizStart">Inizia il quiz</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-ricette">
+  <div class="panel">
+    <h2>Le ricette del locale</h2>
+    <p class="lead">Aggiungi le tue creazioni: compariranno nel catalogo insieme ai 102 IBA, con costo e margine calcolati.</p>
+    <form id="customForm">
+      <div class="three">
+        <div><label>Nome drink *</label><input name="name" required placeholder="Es. Tramonto sul Porto"></div>
+        <div><label>Distillato base</label><input name="base" placeholder="Es. Gin"></div>
+        <div><label>Prezzo vendita €</label><input name="price" type="number" step="0.5" min="0" value="12"></div>
+        <div><label>Bicchiere</label><input name="glass" placeholder="Es. Coppa"></div>
+        <div><label>Tecnica</label><input name="technique" placeholder="Es. Shake &amp; strain"></div>
+        <div><label>Guarnizione</label><input name="garnish" placeholder="Es. Scorza di limone"></div>
+      </div>
+      <div style="margin-top:14px"><label>Ingredienti, uno per riga: Nome, ml</label>
+      <textarea name="ingredients" required placeholder="Gin, 45&#10;Succo di limone, 20&#10;Sciroppo di zucchero, 15"></textarea></div>
+      <p><button class="btn" type="submit">Aggiungi ricetta</button></p>
+    </form>
+    <h3>Ricette aggiunte</h3>
+    <div id="customList"></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-dati">
+  <div class="panel">
+    <h2>Dati &amp; backup</h2>
+    <p class="lead">Tutto viene salvato automaticamente in questo browser, su questo dispositivo. Esporta un backup JSON per spostare i dati o tenerli al sicuro.</p>
+    <p>
+      <button class="btn" id="exportBtn">Esporta backup JSON</button>
+      <button class="btn light" id="importBtn">Importa backup</button>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+      <button class="btn wine" id="resetBtn">Azzera dati del locale</button>
+    </p>
+    <h3>Come usarla in locale</h3>
+    <p class="big">1. Correggi i costi bottiglia con le tue fatture.<br>
+    2. Segna l'inventario e le soglie di riordino.<br>
+    3. Scegli i drink del menu e stampalo.<br>
+    4. Fai fare il quiz allo staff finché le schede non sono a memoria.</p>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<footer>Mixology Manager per il locale · 102 cocktail IBA · i dati restano salvati in questo browser</footer>
+
+<script>
+"use strict";
+/* ---------- Lingua / Language (IT-EN) ---------- */
+const LANG_KEY = "mixologyManagerLang";
+let LANG = "it";
+try{ if(localStorage.getItem(LANG_KEY)==="en") LANG="en"; }catch(e){}
+const I18N = {
+it:{
+  title:"Mixology Manager per il locale", base:"base", garnish:"Guarnizione", glass:"Bicchiere",
+  price:"Prezzo", cost:"Costo", foodCost:"Food cost", margin:"Margine",
+  counter:"Cocktail IBA nel database: <b>{total}</b> · mostrati ora: <b>{shown}</b>",
+  allBases:"Tutte le basi", sheet:"Scheda", inMenu:"Nel menu",
+  noResults:"Nessun cocktail trovato con questi filtri.", close:"Chiudi",
+  venueDoses:"Dosi del locale (ml)", sellingPrice:"Prezzo di vendita €", drinkNumbers:"Conti del drink",
+  missingCosts:"Attenzione: {n} ingredienti senza costo impostato.",
+  saveChanges:"Salva modifiche", resetIba:"Ripristina ricetta IBA", addToMenu:"Aggiungi al menu",
+  reorder:"Da riordinare", ok:"OK",
+  invAlert:"<b>{n} ingredienti</b> sono a o sotto la soglia minima: è ora di riordinare.",
+  invOk:"Inventario a posto: nessun ingrediente sotto soglia.",
+  orderLine:"• <b>{name}</b> — in casa {qty}, soglia {threshold} → ordina <b>{order}</b>",
+  noReorder:"Nessun riordino necessario.", copied:"Copiata!", copyOrders:"Copia lista ordini",
+  orderListTitle:"Lista ordini", venueFallback:"locale",
+  orderCopyLine:"- {name}: ordina {order} (in casa {qty})",
+  toTaste:"a piacere", batchTitle:"{name} × {n} drink", ingredient:"Ingrediente",
+  perDrink:"Per drink", batchTotal:"Totale batch",
+  batchSummary:"Costo ingredienti batch: <b>{cost}</b> · Ricavo previsto: <b>{revenue}</b> · Margine: <b>{margin}</b>",
+  batchTip:"Consiglio: aggiungi circa il 15-20% di acqua per simulare la diluizione da ghiaccio se il batch va servito già freddo.",
+  addedToMenu:"{name} è nel menu. Lo trovi nella sezione Menu.",
+  menuDescLabel:"Descrizione per il cliente", menuPriceLabel:"Prezzo €", removeFromMenu:"Togli dal menu",
+  menuEmpty:"Menu vuoto: aggiungi cocktail dal catalogo con “Nel menu”.",
+  fromTheBar:"❦ &nbsp; dal banco &nbsp; ❦", yourVenue:"Il tuo locale", defaultMenuSub:"Carta dei cocktail",
+  menuPreviewEmpty:"I cocktail del menu compariranno qui.", drinkResponsibly:"Bevi responsabilmente",
+  quizFinal:"Punteggio finale", quizGreat:"Da vero bartender.",
+  quizGood:"Buona base, ancora un po' di pratica.", quizRetry:"Si torna alle schede, poi riprova.",
+  quizAgain:"Altro giro di quiz", quizProgress:"Domanda {i} di {total} · Punteggio {score}",
+  quizExact:"Esatto!", quizWrong:"Non proprio: la risposta giusta è <b>{correct}</b>.",
+  quizSeeScore:"Vedi il punteggio", quizNext:"Prossima domanda",
+  qBase:"Qual è il distillato base del {name}?", qIngredient:"Quale ingrediente è presente nel {name}?",
+  qGlass:"In che bicchiere si serve il {name}?", qTechnique:"Quale tecnica si usa per il {name}?",
+  customBase:"Base {base}", deleteRecipe:"Elimina ricetta",
+  noCustom:"Nessuna ricetta personalizzata ancora.",
+  duplicateName:"Esiste già un cocktail con questo nome.", addedToCatalog:"{name} aggiunto al catalogo.",
+  confirmDelete:"Eliminare la ricetta {name}?",
+  backupImported:"Backup importato.", backupInvalid:"File non valido: importazione annullata.",
+  confirmReset:"Azzerare costi, inventario, modifiche, ricette e menu di questo browser?",
+  dataReset:"Dati azzerati."
+},
+en:{
+  title:"Mixology Manager for your venue", base:"base", garnish:"Garnish", glass:"Glass",
+  price:"Price", cost:"Cost", foodCost:"Food cost", margin:"Margin",
+  counter:"IBA cocktails in the database: <b>{total}</b> · currently shown: <b>{shown}</b>",
+  allBases:"All bases", sheet:"Recipe card", inMenu:"Add to menu",
+  noResults:"No cocktails match these filters.", close:"Close",
+  venueDoses:"House measures (ml)", sellingPrice:"Selling price €", drinkNumbers:"Drink numbers",
+  missingCosts:"Warning: {n} ingredients have no cost set.",
+  saveChanges:"Save changes", resetIba:"Restore IBA recipe", addToMenu:"Add to menu",
+  reorder:"Reorder", ok:"OK",
+  invAlert:"<b>{n} ingredients</b> are at or below the minimum level: time to reorder.",
+  invOk:"Inventory is fine: nothing below the minimum level.",
+  orderLine:"• <b>{name}</b> — in stock {qty}, minimum {threshold} → order <b>{order}</b>",
+  noReorder:"No reordering needed.", copied:"Copied!", copyOrders:"Copy order list",
+  orderListTitle:"Order list", venueFallback:"venue",
+  orderCopyLine:"- {name}: order {order} (in stock {qty})",
+  toTaste:"to taste", batchTitle:"{name} × {n} drinks", ingredient:"Ingredient",
+  perDrink:"Per drink", batchTotal:"Batch total",
+  batchSummary:"Batch ingredient cost: <b>{cost}</b> · Expected revenue: <b>{revenue}</b> · Margin: <b>{margin}</b>",
+  batchTip:"Tip: add about 15–20% water to simulate ice dilution if the batch will be served already chilled.",
+  addedToMenu:"{name} is on the menu. You will find it in the Menu section.",
+  menuDescLabel:"Description for guests", menuPriceLabel:"Price €", removeFromMenu:"Remove from menu",
+  menuEmpty:"The menu is empty: add cocktails from the catalogue with “Add to menu”.",
+  fromTheBar:"❦ &nbsp; from the bar &nbsp; ❦", yourVenue:"Your venue", defaultMenuSub:"Cocktail menu",
+  menuPreviewEmpty:"Menu cocktails will appear here.", drinkResponsibly:"Please drink responsibly",
+  quizFinal:"Final score", quizGreat:"A true bartender.",
+  quizGood:"Good base — a little more practice.", quizRetry:"Back to the recipe cards, then try again.",
+  quizAgain:"Another round of quiz", quizProgress:"Question {i} of {total} · Score {score}",
+  quizExact:"Exactly right!", quizWrong:"Not quite: the correct answer is <b>{correct}</b>.",
+  quizSeeScore:"See your score", quizNext:"Next question",
+  qBase:"What is the base spirit of the {name}?", qIngredient:"Which ingredient is in the {name}?",
+  qGlass:"In which glass is the {name} served?", qTechnique:"Which technique is used for the {name}?",
+  customBase:"Base {base}", deleteRecipe:"Delete recipe",
+  noCustom:"No house recipes yet.",
+  duplicateName:"A cocktail with this name already exists.", addedToCatalog:"{name} added to the catalogue.",
+  confirmDelete:"Delete the {name} recipe?",
+  backupImported:"Backup imported.", backupInvalid:"Invalid file: import cancelled.",
+  confirmReset:"Reset costs, inventory, changes, recipes and menu in this browser?",
+  dataReset:"Data reset."
+}};
+function t(key,vars){
+  let s=(I18N[LANG]&&I18N[LANG][key])||I18N.it[key]||key;
+  if(vars) Object.keys(vars).forEach(k=>{ s=s.split("{"+k+"}").join(vars[k]); });
+  return s;
+}
+const STATIC_EN = {
+"per il locale · ricette, costi, inventario e menu":"for your venue · recipes, costs, inventory and menu",
+"per categoria":"per category","ricette del locale":"house recipes","riordini":"reorders",
+"Costi & margini":"Costs & margins","Inventario":"Inventory","Quiz staff":"Staff quiz",
+"Ricette mie":"My recipes","Dati & backup":"Data & backup","Le ricette":"The recipes",
+"I 102 cocktail ufficiali IBA, più le creazioni del tuo locale. Tocca una scheda per dosi, costo e margine.":"All 102 official IBA cocktails, plus your venue's own creations. Tap a card for measures, cost and margin.",
+"Cerca nome o ingrediente":"Search by name or ingredient","Es. Negroni, gin, lime…":"E.g. Negroni, gin, lime…",
+"Categoria":"Category","Tutte le categorie":"All categories","Ricette del locale":"House recipes",
+"Distillato base":"Base spirit","Tutte le basi":"All bases",
+"Imposta quanto paghi ogni bottiglia e il suo formato: il costo di ogni drink, il food cost e il margine si aggiornano da soli. I valori iniziali sono indicativi, correggili con le tue fatture.":"Set what you pay for each bottle and its size: drink cost, food cost and margin update automatically. Starting values are indicative — adjust them to your invoices.",
+"Cerca ingrediente":"Search ingredient","Es. Gin, Campari, succo di lime…":"E.g. Gin, Campari, lime juice…",
+"Ingrediente":"Ingredient","Costo bottiglia €":"Bottle cost €","Formato ml":"Bottle size ml","Costo al ml":"Cost per ml",
+"Inventario & riordini":"Inventory & reorders",
+"Segna quante bottiglie hai e la soglia minima: quando scendi sotto, l'ingrediente finisce nella lista ordini.":"Record how many bottles you have and the minimum level: when you drop below it, the ingredient lands on the order list.",
+"Lista ordini da fare":"Order list","Nessun riordino necessario.":"No reordering needed.",
+"Copia lista ordini":"Copy order list","Es. Vodka, Prosecco…":"E.g. Vodka, Prosecco…",
+"Quantità in casa":"In stock","Soglia minima":"Minimum level","Stato":"Status",
+"Prepara il pre-batch per il servizio: scegli il cocktail e quanti drink vuoi ottenere.":"Prepare your pre-batch for service: choose the cocktail and how many drinks you need.",
+"Numero di drink":"Number of drinks","Calcola dosi totali":"Calculate total measures",
+"Aggiungi i cocktail dal catalogo con il pulsante “Nel menu”, poi rifinisci descrizioni e prezzi. L'anteprima qui sotto è pronta da stampare.":"Add cocktails from the catalogue with the “Add to menu” button, then fine-tune descriptions and prices. The preview below is ready to print.",
+"Nome del locale":"Venue name","Es. Bar Centrale":"E.g. Central Bar",
+"Sottotitolo menu":"Menu subtitle","Es. Carta dei cocktail":"E.g. Cocktail menu","Stampa il menu":"Print the menu",
+"Quiz formazione staff":"Staff training quiz",
+"Dieci domande generate dalle ricette IBA: basi, ingredienti, bicchieri e tecniche. Perfetto per i nuovi arrivati dietro al banco.":"Ten questions generated from the IBA recipes: bases, ingredients, glasses and techniques. Perfect for newcomers behind the bar.",
+"Inizia il quiz":"Start the quiz","Le ricette del locale":"House recipes",
+"Aggiungi le tue creazioni: compariranno nel catalogo insieme ai 102 IBA, con costo e margine calcolati.":"Add your own creations: they will appear in the catalogue alongside the 102 IBA cocktails, with cost and margin calculated.",
+"Nome drink *":"Drink name *","Es. Tramonto sul Porto":"E.g. Sunset at the Harbour","Es. Gin":"E.g. Gin",
+"Prezzo vendita €":"Selling price €","Bicchiere":"Glass","Es. Coppa":"E.g. Coupe","Tecnica":"Technique",
+"Es. Shake & strain":"E.g. Shake & strain","Guarnizione":"Garnish","Es. Scorza di limone":"E.g. Lemon twist",
+"Ingredienti, uno per riga: Nome, ml":"Ingredients, one per line: Name, ml",
+"Gin, 45\nSucco di limone, 20\nSciroppo di zucchero, 15":"Gin, 45\nLemon juice, 20\nSugar syrup, 15",
+"Aggiungi ricetta":"Add recipe","Ricette aggiunte":"Added recipes",
+"Tutto viene salvato automaticamente in questo browser, su questo dispositivo. Esporta un backup JSON per spostare i dati o tenerli al sicuro.":"Everything is saved automatically in this browser, on this device. Export a JSON backup to move your data or keep it safe.",
+"Esporta backup JSON":"Export JSON backup","Importa backup":"Import backup",
+"Azzera dati del locale":"Reset venue data","Come usarla in locale":"Getting started at your venue",
+"1. Correggi i costi bottiglia con le tue fatture.":"1. Adjust bottle costs to your invoices.",
+"2. Segna l'inventario e le soglie di riordino.":"2. Record inventory and reorder levels.",
+"3. Scegli i drink del menu e stampalo.":"3. Choose the menu drinks and print it.",
+"4. Fai fare il quiz allo staff finché le schede non sono a memoria.":"4. Quiz your staff until they know the recipes by heart.",
+"Mixology Manager per il locale · 102 cocktail IBA · i dati restano salvati in questo browser":"Mixology Manager for your venue · 102 IBA cocktails · your data stays saved in this browser"
+};
+const CAT_EN={"Ricette del locale":"House recipes"};
+const BASE_EN={"Altro":"Other","Aperitivo":"Aperitif","Vino":"Wine","Cachaca":"Cachaça"};
+const GLASS_EN={"Calice":"Goblet","Calice da vino":"Wine glass","Calice tiki":"Tiki goblet","Calice vino":"Wine glass",
+"Coppa Martini":"Martini glass","Coppa cocktail":"Cocktail glass","Coppa cocktail stretta":"Narrow cocktail glass",
+"Coppetta":"Coupe","Coppetta grande":"Large coupe","Old fashioned":"Old fashioned glass","Old Fashioned":"Old fashioned glass",
+"Tazza":"Mug","Tazza Julep":"Julep cup","Tazza di rame":"Copper mug","Tumbler":"Tumbler","Tumbler basso":"Rocks glass"};
+const TECH_EN={"Shake lungo / Top up":"Long shake / Top up","Dry shake / Shake":"Dry shake / Shake"};
+const GARNISH_EN={
+"Ananas disidratato e agrumi":"Dehydrated pineapple and citrus","Bordo di sale e fetta di lime":"Salt rim and lime slice",
+"Bordo zuccherato e scorza di limone":"Sugar rim and lemon twist","Ciliegia al maraschino":"Maraschino cherry",
+"Ciliegia maraschino":"Maraschino cherry","Ciliegia maraschino (facoltativa)":"Maraschino cherry (optional)",
+"Ciliegia maraschino e scorza di limone":"Maraschino cherry and lemon twist","Ciuffo di menta":"Mint sprig",
+"Crosta di zucchero e scorza di limone":"Sugar crust and lemon twist","Fetta d'ananas":"Pineapple slice",
+"Fetta d'ananas e ciliegia":"Pineapple slice and cherry","Fetta d'arancia":"Orange slice",
+"Fetta d'arancia e ciliegia":"Orange slice and cherry","Fetta di lime":"Lime slice","Fetta di limone":"Lemon slice",
+"Fetta di limone e ciliegia maraschino":"Lemon slice and maraschino cherry","Fetta di pesca":"Peach slice",
+"Fette d'arancia e limone":"Orange and lemon slices","Foglia di menta":"Mint leaf","Foglie d'ananas":"Pineapple leaves",
+"Foglie di basilico":"Basil leaves","Foglie di menta":"Mint leaves","Foglie di menta (facoltative)":"Mint leaves (optional)",
+"Gocce di Angostura":"Drops of Angostura","Lamponi freschi":"Fresh raspberries","Granatina":"Grenadine","Menta":"Mint","Menta e lime":"Mint and lime",
+"Menta e scorza di lime":"Mint and lime twist","Mezza fetta d'arancia e scorza di limone":"Half orange slice and lemon twist",
+"Mezzo passion fruit":"Half a passion fruit","More e fetta di limone":"Blackberries and lemon slice","Nessuna":"None",
+"Noce moscata grattugiata":"Grated nutmeg","Panna in superficie":"Cream floated on top","Peperoncino rosso":"Red chilli",
+"Rametto di menta":"Mint sprig","Sale sul bordo e lime":"Salt rim and lime","Scorza d'arancia":"Orange twist",
+"Scorza d'arancia (facoltativa)":"Orange twist (optional)","Scorza d'arancia e ciliegia maraschino":"Orange twist and maraschino cherry",
+"Scorza di lime":"Lime twist","Scorza di limone":"Lemon twist","Scorza di limone e ciliegia maraschino":"Lemon twist and maraschino cherry",
+"Scorza di limone e uva bianca":"Lemon twist and white grapes","Scorza di limone lunga":"Long lemon twist",
+"Scorza di limone o oliva verde":"Lemon twist or green olive","Sedano e limone":"Celery and lemon",
+"Spicchio di lime":"Lime wedge","Tre chicchi di caffè":"Three coffee beans","Tre ciliegie e ananas":"Three cherries and pineapple",
+"Zenzero candito":"Candied ginger"};
+const NOTE_EN={"1 cucchiaino":"1 teaspoon","1 fetta pestata":"1 muddled slice","1 pizzico":"1 pinch",
+"1 zolletta":"1 sugar cube","1, a spicchi":"1, cut into wedges","1/2 cucchiaino":"1/2 teaspoon",
+"1/4 cucchiaino":"1/4 teaspoon","10 foglie":"10 leaves","10 foglie pestate":"10 muddled leaves",
+"2 cucchiaini":"2 teaspoons","2 fettine sottili":"2 thin slices","2 gocce":"2 drops","3 cubetti":"3 cubes",
+"3 pezzi":"3 pieces","4 cucchiaini":"4 teaspoons","4 rametti":"4 sprigs","5 gocce":"5 drops",
+"5-6 foglie":"5–6 leaves","6 gocce":"6 drops","6-8 foglie":"6–8 leaves","A piacere":"To taste","a piacere":"to taste",
+"Facoltativo":"Optional","Poche gocce":"A few drops","Qualche goccia":"A few drops",
+"Rinse del bicchiere, eccesso scartato":"Rinse the glass, discard the excess",
+"Rinse della coppa, eccesso scartato":"Rinse the glass, discard the excess",
+"alla camomilla":"chamomile","mezza fetta":"half a slice","poche gocce, facoltativo":"a few drops, optional",
+"servito a parte":"served on the side"};
+const ING_EN={
+"Acqua":"Water","Acqua di fiori d'arancio":"Orange flower water","Acqua fredda":"Cold water","Albume":"Egg white",
+"Ananas fresco":"Fresh pineapple","Arancia":"Orange","Assenzio":"Absinthe","Basilico":"Basil",
+"Brandy alla pesca":"Peach brandy","Caffè caldo":"Hot coffee","Caffè espresso":"Espresso coffee",
+"Chartreuse gialla":"Yellow Chartreuse","Chartreuse verde":"Green Chartreuse","Chiodi di garofano":"Cloves",
+"Cordiale di camomilla":"Chamomile cordial","Crema di cacao scura":"Dark crème de cacao",
+"Crema di cassis":"Crème de cassis","Crema di cocco":"Coconut cream","Crema di menta bianca":"White crème de menthe",
+"Crema di violetta":"Crème de violette","Creme de cassis":"Crème de cassis","Curaçao all'arancia":"Orange curaçao",
+"Estratto di vaniglia":"Vanilla extract","Grappa bianca":"White grappa","Limone":"Lemon",
+"Liquore ai lamponi":"Raspberry liqueur","Liquore al cacao bianco":"White cacao liqueur",
+"Liquore al caffè":"Coffee liqueur","Liquore al passion fruit":"Passion fruit liqueur",
+"Liquore al pimento":"Allspice liqueur","Liquore all'albicocca":"Apricot liqueur",
+"Liquore all'arancia":"Orange liqueur","Liquore alla ciliegia":"Cherry liqueur",
+"Liquore alla menta verde":"Green mint liqueur","Liquore alla nocciola":"Hazelnut liqueur",
+"Liquore alla pesca":"Peach liqueur","Liquore di more":"Blackberry liqueur","Menta":"Mint",
+"Menta fresca":"Fresh mint","Orzata":"Orgeat","Panna fresca":"Fresh cream","Peperoncino rosso":"Red chilli",
+"Porto rosso":"Red port","Purea di passion fruit":"Passion fruit purée","Purea di pesca bianca":"White peach purée",
+"Rum affumicato":"Smoked rum","Rum ambrato":"Amber rum","Rum bianco":"White rum",
+"Rum bianco overproof":"Overproof white rum","Rum dorato":"Golden rum","Rum scuro":"Dark rum",
+"Sale":"Salt","Sale e pepe":"Salt and pepper","Salsa Worcestershire":"Worcestershire sauce",
+"Sciroppo alla cannella":"Cinnamon syrup","Sciroppo d'agave":"Agave syrup","Sciroppo d'orzata":"Orgeat syrup",
+"Sciroppo di granatina":"Grenadine syrup","Sciroppo di lampone":"Raspberry syrup","Sciroppo di miele":"Honey syrup",
+"Sciroppo di miele allo zenzero":"Ginger honey syrup","Sciroppo di passion fruit":"Passion fruit syrup",
+"Sciroppo di sambuco":"Elderflower syrup","Sciroppo di zucchero":"Sugar syrup",
+"Soda al pompelmo rosa":"Pink grapefruit soda","Succo d'ananas":"Pineapple juice",
+"Succo d'arancia":"Orange juice","Succo di canna da zucchero":"Sugar cane juice",
+"Succo di cranberry":"Cranberry juice","Succo di lime":"Lime juice","Succo di limone":"Lemon juice",
+"Succo di pomodoro":"Tomato juice","Succo di pompelmo":"Grapefruit juice","Tuorlo d'uovo":"Egg yolk",
+"Vermouth rosso":"Sweet red vermouth","Vino bianco":"White wine","Vino bianco secco":"Dry white wine",
+"Vino rosso":"Red wine","Vodka alla vaniglia":"Vanilla vodka","Whiskey bourbon":"Bourbon whiskey",
+"Whiskey di segale":"Rye whiskey","Whiskey irlandese":"Irish whiskey","Whisky torbato":"Peated whisky",
+"Zenzero fresco":"Fresh ginger","Zolletta di zucchero":"Sugar cube","Zucchero":"Sugar",
+"Zucchero a velo":"Powdered sugar","Zucchero di canna":"Brown sugar","Zucchero vanigliato":"Vanilla sugar"};
+function tr(map,v){ return (LANG==="en" && map[v]) ? map[v] : v; }
+const trCat=v=>tr(CAT_EN,v), trBase=v=>tr(BASE_EN,v), trGlass=v=>tr(GLASS_EN,v),
+      trTech=v=>tr(TECH_EN,v), trGarnish=v=>tr(GARNISH_EN,v), trNote=v=>tr(NOTE_EN,v), trIng=v=>tr(ING_EN,v);
+function trDesc(desc){
+  if(LANG!=="en"||!desc) return desc;
+  const lower={};
+  Object.keys(ING_EN).forEach(k=>{ lower[k.toLowerCase()]=ING_EN[k]; });
+  return String(desc).split(", ").map(p=>ING_EN[p]||lower[p.toLowerCase()]||p).join(", ");
+}
+function trMenuSub(v){
+  if(LANG==="en" && (v==="Carta dei cocktail"||!v)) return t("defaultMenuSub");
+  return v||t("defaultMenuSub");
+}
+const _origText=new WeakMap();
+function applyStaticLang(){
+  document.documentElement.lang=LANG;
+  document.title=t("title");
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+    acceptNode:n=>{
+      const p=n.parentElement;
+      if(!p||p.tagName==="SCRIPT"||p.tagName==="STYLE") return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }});
+  const nodes=[]; let n;
+  while((n=walker.nextNode())) nodes.push(n);
+  nodes.forEach(node=>{
+    if(!_origText.has(node)) _origText.set(node,node.nodeValue);
+    const orig=_origText.get(node), key=orig.trim();
+    if(LANG==="en" && STATIC_EN[key]){
+      node.nodeValue=orig.replace(key,STATIC_EN[key]);
+    }else{
+      node.nodeValue=orig;
+    }
+  });
+  document.querySelectorAll("[placeholder]").forEach(el=>{
+    if(el.dataset.origPh===undefined) el.dataset.origPh=el.getAttribute("placeholder");
+    const orig=el.dataset.origPh;
+    el.setAttribute("placeholder",(LANG==="en"&&STATIC_EN[orig])?STATIC_EN[orig]:orig);
+  });
+  document.querySelectorAll("[data-lang-btn]").forEach(b=>{
+    const active=b.dataset.langBtn===LANG;
+    b.classList.toggle("active",active);
+    b.setAttribute("aria-pressed",active?"true":"false");
+  });
+}
+const IBA = [{"base":"Cognac","cat":"The Unforgettables","garnish":"Noce moscata grattugiata","glass":"Coppa cocktail","ingredients":[{"ml":30,"n":"Cognac"},{"ml":30,"n":"Crema di cacao scura"},{"ml":30,"n":"Panna fresca"}],"name":"Alexander","price":10,"technique":"Shake / Strain"},{"base":"Aperitivo","cat":"The Unforgettables","garnish":"Mezza fetta d'arancia e scorza di limone","glass":"Old fashioned","ingredients":[{"ml":30,"n":"Campari"},{"ml":30,"n":"Vermouth rosso"},{"ml":null,"n":"Soda","note":"Top up"}],"name":"Americano","price":8,"technique":"Build"},{"base":"Gin","cat":"The Unforgettables","garnish":"Nessuna","glass":"Coppa cocktail","ingredients":[{"ml":30,"n":"Gin"},{"ml":30,"n":"Liquore all'albicocca"},{"ml":30,"n":"Calvados"}],"name":"Angel Face","price":11,"technique":"Shake / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Ciliegia maraschino (facoltativa)","glass":"Coppa cocktail","ingredients":[{"ml":45,"n":"Gin"},{"ml":15,"n":"Maraschino"},{"ml":15,"n":"Succo di limone"},{"ml":null,"n":"Crema di violetta","note":"1 cucchiaino"}],"name":"Aviation","price":11,"technique":"Shake / Strain"},{"base":"Rum","cat":"The Unforgettables","garnish":"Nessuna","glass":"Coppa cocktail","ingredients":[{"ml":30,"n":"Rum bianco"},{"ml":30,"n":"Cognac"},{"ml":30,"n":"Triple sec"},{"ml":20,"n":"Succo di limone"}],"name":"Between the Sheets","price":11,"technique":"Shake / Strain"},{"base":"Whiskey","cat":"The Unforgettables","garnish":"Scorza d'arancia","glass":"Coppa cocktail","ingredients":[{"ml":45,"n":"Bourbon"},{"ml":30,"n":"Campari"},{"ml":30,"n":"Vermouth rosso"}],"name":"Boulevardier","price":11,"technique":"Stir / Strain"},{"base":"Brandy","cat":"The Unforgettables","garnish":"Crosta di zucchero e scorza di limone","glass":"Coppa cocktail stretta","ingredients":[{"ml":52.5,"n":"Brandy"},{"ml":7.5,"n":"Maraschino"},{"ml":null,"n":"Curaçao all'arancia","note":"1 cucchiaino"},{"ml":15,"n":"Succo di limone"},{"ml":null,"n":"Sciroppo di zucchero","note":"1 cucchiaino"},{"ml":null,"n":"Angostura bitter","note":"2 dash"}],"name":"Brandy Crusta","price":12,"technique":"Stir / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Ciliegia maraschino e scorza di limone","glass":"Coppa cocktail","ingredients":[{"ml":40,"n":"Gin"},{"ml":10,"n":"Maraschino"},{"ml":10,"n":"Succo di limone"},{"ml":null,"n":"Orange bitter","note":"2 dash"}],"name":"Casino","price":10,"technique":"Shake / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Lamponi freschi","glass":"Coppa cocktail","ingredients":[{"ml":45,"n":"Gin"},{"ml":15,"n":"Sciroppo di lampone"},{"ml":15,"n":"Succo di limone"},{"ml":null,"n":"Albume","note":"Poche gocce"}],"name":"Clover Club","price":11,"technique":"Dry shake / Shake"},{"base":"Rum","cat":"The Unforgettables","garnish":"Nessuna","glass":"Coppa cocktail","ingredients":[{"ml":60,"n":"Rum bianco"},{"ml":20,"n":"Succo di lime"},{"ml":null,"n":"Sciroppo di zucchero","note":"2 cucchiaini"}],"name":"Daiquiri","price":9,"technique":"Shake / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Scorza di limone o oliva verde","glass":"Coppa Martini","ingredients":[{"ml":60,"n":"Gin"},{"ml":10,"n":"Vermouth dry"}],"name":"Dry Martini","price":11,"technique":"Stir / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Fetta di limone","glass":"Highball","ingredients":[{"ml":45,"n":"Gin"},{"ml":30,"n":"Succo di limone"},{"ml":10,"n":"Sciroppo di zucchero"},{"ml":null,"n":"Soda","note":"Top up"}],"name":"Gin Fizz","price":9,"technique":"Shake / Top up"},{"base":"Gin","cat":"The Unforgettables","garnish":"Scorza d'arancia","glass":"Coppa cocktail","ingredients":[{"ml":45,"n":"Gin"},{"ml":45,"n":"Vermouth rosso"},{"ml":7.5,"n":"Fernet-Branca"}],"name":"Hanky Panky","price":11,"technique":"Stir / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Fetta di limone e ciliegia maraschino","glass":"Highball","ingredients":[{"ml":45,"n":"Gin"},{"ml":30,"n":"Succo di limone"},{"ml":15,"n":"Sciroppo di zucchero"},{"ml":null,"n":"Soda","note":"Top up"}],"name":"John Collins","price":9,"technique":"Build"},{"base":"Gin","cat":"The Unforgettables","garnish":"Ciliegia maraschino","glass":"Coppa cocktail","ingredients":[{"ml":22.5,"n":"Gin"},{"ml":22.5,"n":"Chartreuse verde"},{"ml":22.5,"n":"Maraschino"},{"ml":22.5,"n":"Succo di lime"}],"name":"Last Word","price":12,"technique":"Shake / Strain"},{"base":"Whiskey","cat":"The Unforgettables","garnish":"Ciliegia maraschino","glass":"Coppa cocktail","ingredients":[{"ml":50,"n":"Rye whiskey"},{"ml":20,"n":"Vermouth rosso"},{"ml":null,"n":"Angostura bitter","note":"1 dash"}],"name":"Manhattan","price":11,"technique":"Stir / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Scorza di limone","glass":"Coppa cocktail","ingredients":[{"ml":45,"n":"Gin"},{"ml":45,"n":"Vermouth rosso"},{"ml":null,"n":"Maraschino","note":"1 cucchiaino"},{"ml":null,"n":"Orange bitter","note":"2 dash"}],"name":"Martinez","price":11,"technique":"Stir / Strain"},{"base":"Rum","cat":"The Unforgettables","garnish":"Ciliegia maraschino","glass":"Coppa cocktail","ingredients":[{"ml":45,"n":"Rum bianco"},{"ml":45,"n":"Succo d'ananas"},{"ml":7.5,"n":"Maraschino"},{"ml":7.5,"n":"Sciroppo di granatina"}],"name":"Mary Pickford","price":10,"technique":"Shake / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Nessuna","glass":"Coppa cocktail","ingredients":[{"ml":45,"n":"Gin"},{"ml":45,"n":"Succo d'arancia"},{"ml":null,"n":"Assenzio","note":"1 cucchiaino"},{"ml":null,"n":"Sciroppo di granatina","note":"1 cucchiaino"}],"name":"Monkey Gland","price":10,"technique":"Shake / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Scorza d'arancia","glass":"Old fashioned","ingredients":[{"ml":30,"n":"Gin"},{"ml":30,"n":"Campari"},{"ml":30,"n":"Vermouth rosso"}],"name":"Negroni","price":10,"technique":"Build / Stir"},{"base":"Whiskey","cat":"The Unforgettables","garnish":"Scorza d'arancia e ciliegia maraschino","glass":"Old fashioned","ingredients":[{"ml":45,"n":"Bourbon"},{"ml":null,"n":"Zucchero","note":"1 zolletta"},{"ml":null,"n":"Angostura bitter","note":"2 dash"},{"ml":null,"n":"Acqua","note":"Poche gocce"}],"name":"Old Fashioned","price":10,"technique":"Build / Stir"},{"base":"Gin","cat":"The Unforgettables","garnish":"Scorza d'arancia (facoltativa)","glass":"Coppa cocktail","ingredients":[{"ml":35,"n":"Gin"},{"ml":20,"n":"Liquore all'albicocca"},{"ml":15,"n":"Succo d'arancia"}],"name":"Paradise","price":10,"technique":"Shake / Strain"},{"base":"Rum","cat":"The Unforgettables","garnish":"Scorza d'arancia","glass":"Tumbler","ingredients":[{"ml":45,"n":"Rum scuro"},{"ml":15,"n":"Succo di lime"},{"ml":30,"n":"Succo di canna da zucchero"}],"name":"Planter's Punch","price":10,"technique":"Build / Stir"},{"base":"Vino","cat":"The Unforgettables","garnish":"Noce moscata grattugiata","glass":"Coppa cocktail","ingredients":[{"ml":15,"n":"Brandy"},{"ml":45,"n":"Porto rosso"},{"ml":10,"n":"Tuorlo d'uovo"}],"name":"Porto Flip","price":10,"technique":"Shake / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Nessuna","glass":"Highball","ingredients":[{"ml":45,"n":"Gin"},{"ml":15,"n":"Succo di lime"},{"ml":15,"n":"Succo di limone"},{"ml":30,"n":"Sciroppo di zucchero"},{"ml":60,"n":"Panna fresca"},{"ml":30,"n":"Albume"},{"ml":null,"n":"Acqua di fiori d'arancio","note":"3 dash"},{"ml":null,"n":"Estratto di vaniglia","note":"2 gocce"},{"ml":null,"n":"Soda","note":"Top up"}],"name":"Ramos Fizz","price":12,"technique":"Shake lungo / Top up"},{"base":"Whiskey","cat":"The Unforgettables","garnish":"Scorza di limone","glass":"Coppa cocktail","ingredients":[{"ml":60,"n":"Rye whiskey"},{"ml":22.5,"n":"Vermouth rosso"},{"ml":15,"n":"Cherry brandy"},{"ml":7.5,"n":"Assenzio","note":"Rinse della coppa, eccesso scartato"}],"name":"Remember the Maine","price":12,"technique":"Stir / Strain (rinse)"},{"base":"Whiskey","cat":"The Unforgettables","garnish":"Scorza di limone","glass":"Old fashioned","ingredients":[{"ml":45,"n":"Scotch whisky"},{"ml":25,"n":"Drambuie"}],"name":"Rusty Nail","price":11,"technique":"Build / Stir"},{"base":"Cognac","cat":"The Unforgettables","garnish":"Scorza di limone","glass":"Old fashioned","ingredients":[{"ml":50,"n":"Cognac"},{"ml":10,"n":"Assenzio","note":"Rinse del bicchiere, eccesso scartato"},{"ml":null,"n":"Zucchero","note":"1 zolletta"},{"ml":null,"n":"Peychaud bitter","note":"2 dash"}],"name":"Sazerac","price":12,"technique":"Stir / Strain (rinse)"},{"base":"Cognac","cat":"The Unforgettables","garnish":"Scorza d'arancia","glass":"Coppa cocktail","ingredients":[{"ml":50,"n":"Cognac"},{"ml":20,"n":"Triple sec"},{"ml":20,"n":"Succo di limone"}],"name":"Sidecar","price":11,"technique":"Shake / Strain"},{"base":"Cognac","cat":"The Unforgettables","garnish":"Foglie di menta (facoltative)","glass":"Coppa Martini","ingredients":[{"ml":50,"n":"Cognac"},{"ml":20,"n":"Crema di menta bianca"}],"name":"Stinger","price":10,"technique":"Stir / Strain"},{"base":"Gin","cat":"The Unforgettables","garnish":"Ciliegia maraschino e scorza di limone","glass":"Coppa cocktail","ingredients":[{"ml":30,"n":"Gin"},{"ml":30,"n":"Vermouth dry"},{"ml":null,"n":"Maraschino","note":"1/2 cucchiaino"},{"ml":null,"n":"Assenzio","note":"1/4 cucchiaino"},{"ml":null,"n":"Orange bitter","note":"3 dash"}],"name":"Tuxedo","price":11,"technique":"Stir / Strain"},{"base":"Whiskey","cat":"The Unforgettables","garnish":"Scorza di limone e ciliegia maraschino","glass":"Old fashioned","ingredients":[{"ml":30,"n":"Rye whiskey"},{"ml":30,"n":"Cognac"},{"ml":30,"n":"Vermouth rosso"},{"ml":null,"n":"Bénédictine","note":"1 cucchiaino"},{"ml":null,"n":"Peychaud bitter","note":"2 dash"},{"ml":null,"n":"Angostura bitter","note":"2 dash"}],"name":"Vieux Carré","price":12,"technique":"Stir / Strain"},{"base":"Whiskey","cat":"The Unforgettables","garnish":"Scorza d'arancia e ciliegia maraschino","glass":"Old fashioned","ingredients":[{"ml":45,"n":"Bourbon"},{"ml":25,"n":"Succo di limone"},{"ml":20,"n":"Sciroppo di zucchero"},{"ml":20,"n":"Albume","note":"Facoltativo"}],"name":"Whiskey Sour","price":10,"technique":"Dry shake / Shake"},{"base":"Gin","cat":"The Unforgettables","garnish":"Scorza di limone","glass":"Coppa cocktail","ingredients":[{"ml":40,"n":"Gin"},{"ml":30,"n":"Triple sec"},{"ml":20,"n":"Succo di limone"}],"name":"White Lady","price":10,"technique":"Shake / Strain"},{"name":"Bellini","cat":"Contemporary Classics","base":"Champagne","glass":"Flûte","technique":"Build","garnish":"Fetta di pesca","price":10,"ingredients":[{"ml":100,"n":"Prosecco"},{"ml":50,"n":"Purea di pesca bianca"}]},{"name":"Black Russian","cat":"Contemporary Classics","base":"Vodka","glass":"Old Fashioned","technique":"Build","garnish":"Nessuna","price":10,"ingredients":[{"ml":50,"n":"Vodka"},{"ml":20,"n":"Liquore al caffè"}]},{"name":"Bloody Mary","cat":"Contemporary Classics","base":"Vodka","glass":"Highball","technique":"Stir","garnish":"Sedano e limone","price":11,"ingredients":[{"ml":45,"n":"Vodka"},{"ml":90,"n":"Succo di pomodoro"},{"ml":15,"n":"Succo di limone"},{"ml":null,"n":"Salsa Worcestershire","note":"2 dash"},{"ml":null,"n":"Tabasco","note":"Qualche goccia"},{"ml":null,"n":"Sale e pepe","note":"A piacere"}]},{"name":"Caipirinha","cat":"Contemporary Classics","base":"Cachaca","glass":"Old Fashioned","technique":"Muddle / Build","garnish":"Spicchio di lime","price":10,"ingredients":[{"ml":60,"n":"Cachaça"},{"ml":null,"n":"Lime","note":"1, a spicchi"},{"ml":null,"n":"Zucchero di canna","note":"4 cucchiaini"}]},{"name":"Cardinale","cat":"Contemporary Classics","base":"Gin","glass":"Coppa cocktail","technique":"Stir","garnish":"Scorza di limone","price":12,"ingredients":[{"ml":40,"n":"Gin"},{"ml":20,"n":"Vermouth dry"},{"ml":10,"n":"Campari"}]},{"name":"Champagne Cocktail","cat":"Contemporary Classics","base":"Champagne","glass":"Flûte","technique":"Build","garnish":"Ciliegia al maraschino","price":14,"ingredients":[{"ml":90,"n":"Champagne"},{"ml":10,"n":"Cognac"},{"ml":null,"n":"Angostura","note":"2 dash"},{"ml":null,"n":"Zolletta di zucchero","note":"1"}]},{"name":"Corpse Reviver #2","cat":"Contemporary Classics","base":"Gin","glass":"Coppa cocktail","technique":"Shake","garnish":"Scorza d'arancia","price":12,"ingredients":[{"ml":30,"n":"Gin"},{"ml":30,"n":"Triple sec"},{"ml":30,"n":"Lillet Blanc"},{"ml":30,"n":"Succo di limone"},{"ml":null,"n":"Assenzio","note":"1 dash"}]},{"name":"Cosmopolitan","cat":"Contemporary Classics","base":"Vodka","glass":"Coppa cocktail","technique":"Shake","garnish":"Scorza di lime","price":11,"ingredients":[{"ml":40,"n":"Vodka"},{"ml":15,"n":"Triple sec"},{"ml":15,"n":"Succo di lime"},{"ml":30,"n":"Succo di cranberry"}]},{"name":"Cuba Libre","cat":"Contemporary Classics","base":"Rum","glass":"Highball","technique":"Build","garnish":"Spicchio di lime","price":9,"ingredients":[{"ml":50,"n":"Rum bianco"},{"ml":120,"n":"Cola"},{"ml":10,"n":"Succo di lime"}]},{"name":"French 75","cat":"Contemporary Classics","base":"Gin","glass":"Flûte","technique":"Shake / Top up","garnish":"Scorza di limone","price":12,"ingredients":[{"ml":30,"n":"Gin"},{"ml":15,"n":"Succo di limone"},{"ml":15,"n":"Sciroppo di zucchero"},{"ml":60,"n":"Champagne"}]},{"name":"French Connection","cat":"Contemporary Classics","base":"Cognac","glass":"Old Fashioned","technique":"Build","garnish":"Nessuna","price":11,"ingredients":[{"ml":35,"n":"Cognac"},{"ml":35,"n":"Amaretto"}]},{"name":"Garibaldi","cat":"Contemporary Classics","base":"Aperitivo","glass":"Highball","technique":"Build","garnish":"Fetta d'arancia","price":9,"ingredients":[{"ml":45,"n":"Campari"},{"ml":120,"n":"Succo d'arancia"}]},{"name":"Grasshopper","cat":"Contemporary Classics","base":"Altro","glass":"Coppa cocktail","technique":"Shake","garnish":"Foglia di menta","price":10,"ingredients":[{"ml":30,"n":"Liquore alla menta verde"},{"ml":30,"n":"Liquore al cacao bianco"},{"ml":30,"n":"Panna fresca"}]},{"name":"Hemingway Special","cat":"Contemporary Classics","base":"Rum","glass":"Coppa cocktail","technique":"Shake","garnish":"Nessuna","price":12,"ingredients":[{"ml":60,"n":"Rum bianco"},{"ml":40,"n":"Succo di pompelmo"},{"ml":15,"n":"Maraschino"},{"ml":15,"n":"Succo di lime"}]},{"name":"Horse's Neck","cat":"Contemporary Classics","base":"Cognac","glass":"Highball","technique":"Build","garnish":"Scorza di limone lunga","price":11,"ingredients":[{"ml":40,"n":"Cognac"},{"ml":120,"n":"Ginger ale"},{"ml":null,"n":"Angostura","note":"1 dash"}]},{"name":"Irish Coffee","cat":"Contemporary Classics","base":"Whiskey","glass":"Tazza","technique":"Build","garnish":"Panna in superficie","price":10,"ingredients":[{"ml":50,"n":"Whiskey irlandese"},{"ml":120,"n":"Caffè caldo"},{"ml":50,"n":"Panna fresca"},{"ml":null,"n":"Zucchero di canna","note":"1 cucchiaino"}]},{"name":"Kir","cat":"Contemporary Classics","base":"Vino","glass":"Calice da vino","technique":"Build","garnish":"Nessuna","price":9,"ingredients":[{"ml":90,"n":"Vino bianco"},{"ml":10,"n":"Crema di cassis"}]},{"name":"Lemon Drop","cat":"Contemporary Classics","base":"Vodka","glass":"Coppa cocktail","technique":"Shake","garnish":"Bordo zuccherato e scorza di limone","price":10,"ingredients":[{"ml":30,"n":"Vodka"},{"ml":20,"n":"Triple sec"},{"ml":15,"n":"Succo di limone"}]},{"name":"Long Island Iced Tea","cat":"Contemporary Classics","base":"Altro","glass":"Highball","technique":"Build","garnish":"Fetta di limone","price":12,"ingredients":[{"ml":15,"n":"Tequila"},{"ml":15,"n":"Vodka"},{"ml":15,"n":"Rum bianco"},{"ml":15,"n":"Gin"},{"ml":15,"n":"Triple sec"},{"ml":25,"n":"Succo di limone"},{"ml":30,"n":"Sciroppo di zucchero"},{"ml":null,"n":"Cola","note":"Top up"}]},{"name":"Mai Tai","cat":"Contemporary Classics","base":"Rum","glass":"Old Fashioned","technique":"Shake","garnish":"Menta e scorza di lime","price":12,"ingredients":[{"ml":30,"n":"Rum scuro"},{"ml":30,"n":"Rum ambrato"},{"ml":15,"n":"Triple sec"},{"ml":15,"n":"Sciroppo d'orzata"},{"ml":30,"n":"Succo di lime"},{"ml":7.5,"n":"Sciroppo di zucchero"}]},{"name":"Margarita","cat":"Contemporary Classics","base":"Tequila","glass":"Coppa cocktail","technique":"Shake","garnish":"Bordo di sale e fetta di lime","price":11,"ingredients":[{"ml":50,"n":"Tequila"},{"ml":20,"n":"Triple sec"},{"ml":15,"n":"Succo di lime"}]},{"name":"Mimosa","cat":"Contemporary Classics","base":"Champagne","glass":"Flûte","technique":"Build","garnish":"Fetta d'arancia","price":9,"ingredients":[{"ml":75,"n":"Succo d'arancia"},{"ml":75,"n":"Prosecco"}]},{"name":"Mint Julep","cat":"Contemporary Classics","base":"Whiskey","glass":"Tazza Julep","technique":"Muddle / Build","garnish":"Rametto di menta","price":12,"ingredients":[{"ml":60,"n":"Whiskey bourbon"},{"ml":null,"n":"Menta fresca","note":"4 rametti"},{"ml":null,"n":"Zucchero a velo","note":"1 cucchiaino"},{"ml":null,"n":"Acqua","note":"2 cucchiaini"}]},{"name":"Mojito","cat":"Contemporary Classics","base":"Rum","glass":"Highball","technique":"Build / Muddle","garnish":"Menta e lime","price":10,"ingredients":[{"ml":45,"n":"Rum bianco"},{"ml":20,"n":"Succo di lime"},{"ml":15,"n":"Sciroppo di zucchero"},{"ml":null,"n":"Soda","note":"Top up"}]},{"name":"Moscow Mule","cat":"Contemporary Classics","base":"Vodka","glass":"Tazza di rame","technique":"Build","garnish":"Fetta di lime","price":10,"ingredients":[{"ml":45,"n":"Vodka"},{"ml":120,"n":"Ginger beer"},{"ml":10,"n":"Succo di lime"}]},{"name":"Piña Colada","cat":"Contemporary Classics","base":"Rum","glass":"Hurricane","technique":"Blend","garnish":"Fetta d'ananas e ciliegia","price":11,"ingredients":[{"ml":50,"n":"Rum bianco"},{"ml":30,"n":"Crema di cocco"},{"ml":50,"n":"Succo d'ananas"}]},{"name":"Pisco Sour","cat":"Contemporary Classics","base":"Pisco","glass":"Coppa cocktail","technique":"Shake","garnish":"Gocce di Angostura","price":11,"ingredients":[{"ml":60,"n":"Pisco"},{"ml":30,"n":"Succo di limone"},{"ml":20,"n":"Sciroppo di zucchero"},{"ml":null,"n":"Albume","note":"1"},{"ml":null,"n":"Angostura","note":"Qualche goccia"}]},{"name":"Rabo de Galo","cat":"Contemporary Classics","base":"Cachaca","glass":"Old Fashioned","technique":"Build / Stir","garnish":"Scorza d'arancia","price":11,"ingredients":[{"ml":60,"n":"Cachaça"},{"ml":20,"n":"Vermouth rosso"},{"ml":15,"n":"Cynar"},{"ml":null,"n":"Angostura","note":"2 gocce"}]},{"name":"Sea Breeze","cat":"Contemporary Classics","base":"Vodka","glass":"Highball","technique":"Build","garnish":"Fetta di lime","price":10,"ingredients":[{"ml":40,"n":"Vodka"},{"ml":120,"n":"Succo di cranberry"},{"ml":30,"n":"Succo di pompelmo"}]},{"name":"Sex on the Beach","cat":"Contemporary Classics","base":"Vodka","glass":"Highball","technique":"Build","garnish":"Fetta d'arancia","price":10,"ingredients":[{"ml":40,"n":"Vodka"},{"ml":20,"n":"Liquore alla pesca"},{"ml":40,"n":"Succo d'arancia"},{"ml":40,"n":"Succo di cranberry"}]},{"name":"Singapore Sling","cat":"Contemporary Classics","base":"Gin","glass":"Hurricane","technique":"Shake","garnish":"Fetta d'ananas e ciliegia","price":12,"ingredients":[{"ml":30,"n":"Gin"},{"ml":15,"n":"Liquore alla ciliegia"},{"ml":7.5,"n":"Triple sec"},{"ml":7.5,"n":"Bénédictine"},{"ml":120,"n":"Succo d'ananas"},{"ml":15,"n":"Succo di lime"},{"ml":10,"n":"Granatina"},{"ml":null,"n":"Angostura","note":"1 dash"}]},{"name":"Tequila Sunrise","cat":"Contemporary Classics","base":"Tequila","glass":"Highball","technique":"Build","garnish":"Fetta d'arancia e ciliegia","price":10,"ingredients":[{"ml":45,"n":"Tequila"},{"ml":90,"n":"Succo d'arancia"},{"ml":15,"n":"Granatina"}]},{"name":"Vesper","cat":"Contemporary Classics","base":"Gin","glass":"Coppa cocktail","technique":"Shake","garnish":"Scorza di limone","price":12,"ingredients":[{"ml":45,"n":"Gin"},{"ml":15,"n":"Vodka"},{"ml":7.5,"n":"Lillet Blanc"}]},{"name":"Zombie","cat":"Contemporary Classics","base":"Rum","glass":"Collins","technique":"Shake","garnish":"Menta","price":14,"ingredients":[{"ml":45,"n":"Rum scuro"},{"ml":45,"n":"Rum ambrato"},{"ml":30,"n":"Rum Demerara"},{"ml":20,"n":"Succo di lime"},{"ml":15,"n":"Falernum"},{"ml":10,"n":"Succo di pompelmo"},{"ml":5,"n":"Sciroppo alla cannella"},{"ml":5,"n":"Granatina"},{"ml":null,"n":"Angostura","note":"1 dash"},{"ml":null,"n":"Pastis","note":"6 gocce"}]},{"name":"Bee's Knees","cat":"New Era Drinks","base":"Gin","glass":"Coppetta","technique":"Shake","garnish":"Scorza di limone","price":11,"ingredients":[{"n":"Gin","ml":52.5},{"n":"Succo di limone","ml":22.5},{"n":"Succo d'arancia","ml":22.5},{"n":"Sciroppo di miele","ml":10,"note":"2 cucchiaini"}]},{"name":"Bramble","cat":"New Era Drinks","base":"Gin","glass":"Tumbler basso","technique":"Build","garnish":"More e fetta di limone","price":11,"ingredients":[{"n":"Gin","ml":50},{"n":"Succo di limone","ml":25},{"n":"Sciroppo di zucchero","ml":12.5},{"n":"Liquore di more","ml":15,"note":"float"}]},{"name":"Canchanchara","cat":"New Era Drinks","base":"Rum","glass":"Tumbler basso","technique":"Build","garnish":"Spicchio di lime","price":10,"ingredients":[{"n":"Rum bianco","ml":60},{"n":"Succo di lime","ml":15},{"n":"Sciroppo di miele","ml":15},{"n":"Acqua fredda","ml":50}]},{"name":"Chartreuse Swizzle","cat":"New Era Drinks","base":"Altro","glass":"Highball","technique":"Swizzle","garnish":"Ciuffo di menta","price":13,"ingredients":[{"n":"Chartreuse verde","ml":45},{"n":"Succo d'ananas","ml":30},{"n":"Succo di lime","ml":22.5},{"n":"Falernum","ml":15}]},{"name":"Dark 'n' Stormy","cat":"New Era Drinks","base":"Rum","glass":"Highball","technique":"Build","garnish":"Spicchio di lime","price":11,"ingredients":[{"n":"Rum scuro","ml":60},{"n":"Ginger beer","ml":100}]},{"name":"Don's Special Daiquiri","cat":"New Era Drinks","base":"Rum","glass":"Calice tiki","technique":"Blend","garnish":"Mezzo passion fruit","price":12,"ingredients":[{"n":"Rum dorato","ml":30},{"n":"Rum bianco","ml":15},{"n":"Sciroppo di passion fruit","ml":15},{"n":"Succo di lime","ml":15},{"n":"Sciroppo di miele","ml":15}]},{"name":"Espresso Martini","cat":"New Era Drinks","base":"Vodka","glass":"Coppetta","technique":"Shake","garnish":"Tre chicchi di caffè","price":12,"ingredients":[{"n":"Vodka","ml":50},{"n":"Liquore al caffè","ml":30},{"n":"Sciroppo di zucchero","ml":10},{"n":"Caffè espresso","ml":30}]},{"name":"Fernandito","cat":"New Era Drinks","base":"Altro","glass":"Highball","technique":"Build","garnish":"Nessuna","price":9,"ingredients":[{"n":"Fernet","ml":50},{"n":"Cola","ml":null,"note":"top up"}]},{"name":"French Martini","cat":"New Era Drinks","base":"Vodka","glass":"Coppetta","technique":"Shake","garnish":"Scorza di limone","price":11,"ingredients":[{"n":"Vodka","ml":45},{"n":"Liquore ai lamponi","ml":15},{"n":"Succo d'ananas","ml":15}]},{"name":"Gin Basil Smash","cat":"New Era Drinks","base":"Gin","glass":"Tumbler basso","technique":"Shake","garnish":"Foglie di basilico","price":12,"ingredients":[{"n":"Gin","ml":60},{"n":"Succo di limone","ml":22.5},{"n":"Sciroppo di zucchero","ml":22.5},{"n":"Basilico","ml":null,"note":"10 foglie pestate"}]},{"name":"Grand Margarita","cat":"New Era Drinks","base":"Tequila","glass":"Coppetta","technique":"Shake","garnish":"Sale sul bordo e lime","price":13,"ingredients":[{"n":"Tequila","ml":45},{"n":"Liquore all'arancia","ml":30},{"n":"Succo di lime","ml":15}]},{"name":"IBA Tiki","cat":"New Era Drinks","base":"Rum","glass":"Tiki mug","technique":"Shake","garnish":"Ananas disidratato e agrumi","price":13,"ingredients":[{"n":"Rum scuro","ml":30},{"n":"Rum affumicato","ml":30},{"n":"Amaretto","ml":15},{"n":"Liquore alla nocciola","ml":5},{"n":"Maraschino","ml":null,"note":"5 gocce"},{"n":"Purea di passion fruit","ml":30},{"n":"Succo d'ananas","ml":90},{"n":"Succo di lime","ml":30},{"n":"Zenzero fresco","ml":null,"note":"1 fetta pestata"}]},{"name":"Illegal","cat":"New Era Drinks","base":"Mezcal","glass":"Coppetta","technique":"Shake","garnish":"Nessuna","price":13,"ingredients":[{"n":"Mezcal","ml":30},{"n":"Rum bianco overproof","ml":15},{"n":"Falernum","ml":15},{"n":"Maraschino","ml":5,"note":"1 bar spoon"},{"n":"Succo di lime","ml":22.5},{"n":"Sciroppo di zucchero","ml":15},{"n":"Albume","ml":null,"note":"poche gocce, facoltativo"}]},{"name":"Jungle Bird","cat":"New Era Drinks","base":"Rum","glass":"Tumbler basso","technique":"Shake","garnish":"Foglie d'ananas","price":12,"ingredients":[{"n":"Rum scuro","ml":45},{"n":"Campari","ml":22.5},{"n":"Succo d'ananas","ml":45},{"n":"Succo di lime","ml":15},{"n":"Sciroppo di zucchero","ml":15}]},{"name":"Missionary's Downfall","cat":"New Era Drinks","base":"Rum","glass":"Coppetta","technique":"Blend","garnish":"Ciuffo di menta","price":12,"ingredients":[{"n":"Rum bianco","ml":30},{"n":"Brandy alla pesca","ml":15},{"n":"Sciroppo di miele","ml":30},{"n":"Succo di lime","ml":15},{"n":"Ananas fresco","ml":null,"note":"3 cubetti"},{"n":"Menta","ml":null,"note":"10 foglie"}]},{"name":"Naked and Famous","cat":"New Era Drinks","base":"Mezcal","glass":"Coppetta","technique":"Shake","garnish":"Nessuna","price":13,"ingredients":[{"n":"Mezcal","ml":22.5},{"n":"Chartreuse gialla","ml":22.5},{"n":"Aperol","ml":22.5},{"n":"Succo di lime","ml":22.5}]},{"name":"New York Sour","cat":"New Era Drinks","base":"Whiskey","glass":"Tumbler basso","technique":"Shake","garnish":"Scorza di limone","price":12,"ingredients":[{"n":"Bourbon","ml":60},{"n":"Succo di limone","ml":22.5},{"n":"Sciroppo di zucchero","ml":22.5},{"n":"Albume","ml":null,"note":"poche gocce, facoltativo"},{"n":"Vino rosso","ml":15,"note":"float"}]},{"name":"Old Cuban","cat":"New Era Drinks","base":"Rum","glass":"Coppetta","technique":"Shake","garnish":"Ciuffo di menta","price":14,"ingredients":[{"n":"Rum dorato","ml":45},{"n":"Succo di lime","ml":22.5},{"n":"Sciroppo di zucchero","ml":30},{"n":"Angostura","ml":null,"note":"2 dash"},{"n":"Menta","ml":null,"note":"6-8 foglie"},{"n":"Champagne","ml":60,"note":"top up"}]},{"name":"Paloma","cat":"New Era Drinks","base":"Tequila","glass":"Highball","technique":"Build","garnish":"Fetta di lime","price":11,"ingredients":[{"n":"Tequila","ml":50},{"n":"Succo di lime","ml":5},{"n":"Sale","ml":null,"note":"1 pizzico"},{"n":"Soda al pompelmo rosa","ml":100}]},{"name":"Paper Plane","cat":"New Era Drinks","base":"Whiskey","glass":"Coppetta","technique":"Shake","garnish":"Nessuna","price":13,"ingredients":[{"n":"Bourbon","ml":30},{"n":"Aperol","ml":30},{"n":"Amaro Nonino","ml":30},{"n":"Succo di limone","ml":30}]},{"name":"Penicillin","cat":"New Era Drinks","base":"Whiskey","glass":"Tumbler basso","technique":"Shake","garnish":"Zenzero candito","price":13,"ingredients":[{"n":"Scotch whisky","ml":60},{"n":"Succo di limone","ml":22.5},{"n":"Sciroppo di miele allo zenzero","ml":22.5},{"n":"Whisky torbato","ml":7.5,"note":"float"}]},{"name":"Pisco Punch","cat":"New Era Drinks","base":"Pisco","glass":"Calice","technique":"Shake","garnish":"Fetta d'ananas","price":12,"ingredients":[{"n":"Pisco","ml":60},{"n":"Succo d'ananas","ml":22.5},{"n":"Sciroppo di zucchero","ml":15},{"n":"Succo di limone","ml":15},{"n":"Vino bianco secco","ml":30},{"n":"Chiodi di garofano","ml":null,"note":"3 pezzi"}]},{"name":"Porn Star Martini","cat":"New Era Drinks","base":"Vodka","glass":"Coppetta grande","technique":"Shake","garnish":"Mezzo passion fruit","price":14,"ingredients":[{"n":"Vodka alla vaniglia","ml":50},{"n":"Liquore al passion fruit","ml":20},{"n":"Purea di passion fruit","ml":50},{"n":"Zucchero vanigliato","ml":null,"note":"2 bar spoon"},{"n":"Champagne","ml":50,"note":"servito a parte"}]},{"name":"Russian Spring Punch","cat":"New Era Drinks","base":"Vodka","glass":"Highball","technique":"Shake","garnish":"More e fetta di limone","price":11,"ingredients":[{"n":"Vodka","ml":25},{"n":"Succo di limone","ml":25},{"n":"Creme de cassis","ml":15},{"n":"Sciroppo di zucchero","ml":10},{"n":"Prosecco","ml":null,"note":"top up"}]},{"name":"Sherry Cobbler","cat":"New Era Drinks","base":"Altro","glass":"Tumbler basso","technique":"Shake","garnish":"Fette d'arancia e limone","price":10,"ingredients":[{"n":"Sherry Amontillado","ml":45},{"n":"Sherry Palo Cortado","ml":45},{"n":"Zucchero","ml":null,"note":"1 cucchiaino"},{"n":"Arancia","ml":null,"note":"mezza fetta"},{"n":"Limone","ml":null,"note":"mezza fetta"}]},{"name":"South Side","cat":"New Era Drinks","base":"Gin","glass":"Coppetta","technique":"Shake","garnish":"Foglie di menta","price":11,"ingredients":[{"n":"Gin","ml":60},{"n":"Succo di limone","ml":30},{"n":"Sciroppo di zucchero","ml":15},{"n":"Menta","ml":null,"note":"5-6 foglie"}]},{"name":"Spicy Fifty","cat":"New Era Drinks","base":"Vodka","glass":"Coppetta","technique":"Shake","garnish":"Peperoncino rosso","price":12,"ingredients":[{"n":"Vodka alla vaniglia","ml":50},{"n":"Sciroppo di sambuco","ml":15},{"n":"Succo di lime","ml":15},{"n":"Sciroppo di miele","ml":10},{"n":"Peperoncino rosso","ml":null,"note":"2 fettine sottili"}]},{"name":"Spritz","cat":"New Era Drinks","base":"Aperitivo","glass":"Calice vino","technique":"Build","garnish":"Fetta d'arancia","price":8,"ingredients":[{"n":"Prosecco","ml":90},{"n":"Aperol","ml":60},{"n":"Soda","ml":30}]},{"name":"Suffering Bastard","cat":"New Era Drinks","base":"Altro","glass":"Highball","technique":"Shake","garnish":"Ciuffo di menta","price":12,"ingredients":[{"n":"Gin","ml":30},{"n":"Brandy","ml":30},{"n":"Succo di lime","ml":15},{"n":"Angostura","ml":null,"note":"2 dash"},{"n":"Ginger beer","ml":null,"note":"top up"}]},{"name":"Three Dots and a Dash","cat":"New Era Drinks","base":"Rum","glass":"Calice tiki","technique":"Blend","garnish":"Tre ciliegie e ananas","price":13,"ingredients":[{"n":"Rhum agricole","ml":45},{"n":"Rum dorato","ml":15},{"n":"Falernum","ml":7.5},{"n":"Liquore al pimento","ml":7.5},{"n":"Succo di lime","ml":15},{"n":"Succo d'arancia","ml":15},{"n":"Sciroppo di miele","ml":15},{"n":"Angostura","ml":null,"note":"2 dash"}]},{"name":"Tipperary","cat":"New Era Drinks","base":"Whiskey","glass":"Coppetta","technique":"Stir","garnish":"Scorza d'arancia","price":12,"ingredients":[{"n":"Whiskey irlandese","ml":50},{"n":"Vermouth rosso","ml":25},{"n":"Chartreuse verde","ml":15},{"n":"Angostura","ml":null,"note":"2 dash"}]},{"name":"Tommy's Margarita","cat":"New Era Drinks","base":"Tequila","glass":"Tumbler basso","technique":"Shake","garnish":"Spicchio di lime","price":12,"ingredients":[{"n":"Tequila","ml":60},{"n":"Succo di lime","ml":30},{"n":"Sciroppo d'agave","ml":15}]},{"name":"Trinidad Sour","cat":"New Era Drinks","base":"Altro","glass":"Coppetta","technique":"Shake","garnish":"Nessuna","price":13,"ingredients":[{"n":"Angostura","ml":45},{"n":"Orzata","ml":30},{"n":"Succo di limone","ml":22.5},{"n":"Whiskey di segale","ml":15}]},{"name":"Ve.n.to","cat":"New Era Drinks","base":"Grappa","glass":"Tumbler basso","technique":"Shake","garnish":"Scorza di limone e uva bianca","price":11,"ingredients":[{"n":"Grappa bianca","ml":45},{"n":"Succo di limone","ml":22.5},{"n":"Sciroppo di miele","ml":15,"note":"alla camomilla"},{"n":"Cordiale di camomilla","ml":15},{"n":"Albume","ml":null,"note":"poche gocce, facoltativo"}]}];
+const DEFAULT_COSTS = {"Cognac":{"bottleCost":36,"bottleMl":700},"Crema di cacao scura":{"bottleCost":18,"bottleMl":700},"Panna fresca":{"bottleCost":3,"bottleMl":1000},"Campari":{"bottleCost":16,"bottleMl":700},"Vermouth rosso":{"bottleCost":14,"bottleMl":750},"Soda":{"bottleCost":2.5,"bottleMl":1000},"Gin":{"bottleCost":22,"bottleMl":700},"Liquore all'albicocca":{"bottleCost":18,"bottleMl":700},"Calvados":{"bottleCost":30,"bottleMl":700},"Maraschino":{"bottleCost":18,"bottleMl":700},"Succo di limone":{"bottleCost":4,"bottleMl":1000},"Crema di violetta":{"bottleCost":18,"bottleMl":700},"Rum bianco":{"bottleCost":22,"bottleMl":700},"Triple sec":{"bottleCost":18,"bottleMl":700},"Bourbon":{"bottleCost":28,"bottleMl":700},"Brandy":{"bottleCost":30,"bottleMl":700},"Curaçao all'arancia":{"bottleCost":2,"bottleMl":1000},"Sciroppo di zucchero":{"bottleCost":7,"bottleMl":750},"Angostura bitter":{"bottleCost":12,"bottleMl":200},"Orange bitter":{"bottleCost":12,"bottleMl":200},"Sciroppo di lampone":{"bottleCost":7,"bottleMl":750},"Albume":{"bottleCost":3,"bottleMl":1000},"Succo di lime":{"bottleCost":4,"bottleMl":1000},"Vermouth dry":{"bottleCost":14,"bottleMl":750},"Fernet-Branca":{"bottleCost":16,"bottleMl":700},"Chartreuse verde":{"bottleCost":48,"bottleMl":700},"Rye whiskey":{"bottleCost":28,"bottleMl":700},"Succo d'ananas":{"bottleCost":4,"bottleMl":1000},"Sciroppo di granatina":{"bottleCost":7,"bottleMl":750},"Succo d'arancia":{"bottleCost":4,"bottleMl":1000},"Assenzio":{"bottleCost":30,"bottleMl":700},"Zucchero":{"bottleCost":2,"bottleMl":1000},"Acqua":{"bottleCost":2,"bottleMl":1000},"Rum scuro":{"bottleCost":22,"bottleMl":700},"Succo di canna da zucchero":{"bottleCost":4,"bottleMl":1000},"Porto rosso":{"bottleCost":14,"bottleMl":750},"Tuorlo d'uovo":{"bottleCost":3,"bottleMl":1000},"Acqua di fiori d'arancio":{"bottleCost":2,"bottleMl":1000},"Estratto di vaniglia":{"bottleCost":18,"bottleMl":700},"Cherry brandy":{"bottleCost":30,"bottleMl":700},"Scotch whisky":{"bottleCost":28,"bottleMl":700},"Drambuie":{"bottleCost":18,"bottleMl":700},"Peychaud bitter":{"bottleCost":12,"bottleMl":200},"Crema di menta bianca":{"bottleCost":2,"bottleMl":1000},"Bénédictine":{"bottleCost":18,"bottleMl":700},"Prosecco":{"bottleCost":10,"bottleMl":750},"Purea di pesca bianca":{"bottleCost":4,"bottleMl":1000},"Vodka":{"bottleCost":22,"bottleMl":700},"Liquore al caffè":{"bottleCost":9,"bottleMl":1000},"Succo di pomodoro":{"bottleCost":4,"bottleMl":1000},"Salsa Worcestershire":{"bottleCost":12,"bottleMl":200},"Tabasco":{"bottleCost":12,"bottleMl":200},"Sale e pepe":{"bottleCost":2,"bottleMl":1000},"Cachaça":{"bottleCost":26,"bottleMl":700},"Lime":{"bottleCost":2,"bottleMl":1000},"Zucchero di canna":{"bottleCost":2,"bottleMl":1000},"Champagne":{"bottleCost":38,"bottleMl":750},"Angostura":{"bottleCost":12,"bottleMl":200},"Zolletta di zucchero":{"bottleCost":2,"bottleMl":1000},"Lillet Blanc":{"bottleCost":14,"bottleMl":750},"Succo di cranberry":{"bottleCost":4,"bottleMl":1000},"Cola":{"bottleCost":2.5,"bottleMl":1000},"Amaretto":{"bottleCost":18,"bottleMl":700},"Liquore alla menta verde":{"bottleCost":2,"bottleMl":1000},"Liquore al cacao bianco":{"bottleCost":18,"bottleMl":700},"Succo di pompelmo":{"bottleCost":4,"bottleMl":1000},"Ginger ale":{"bottleCost":22,"bottleMl":700},"Whiskey irlandese":{"bottleCost":28,"bottleMl":700},"Caffè caldo":{"bottleCost":9,"bottleMl":1000},"Vino bianco":{"bottleCost":11,"bottleMl":750},"Crema di cassis":{"bottleCost":18,"bottleMl":700},"Tequila":{"bottleCost":26,"bottleMl":700},"Rum ambrato":{"bottleCost":22,"bottleMl":700},"Sciroppo d'orzata":{"bottleCost":7,"bottleMl":750},"Whiskey bourbon":{"bottleCost":28,"bottleMl":700},"Menta fresca":{"bottleCost":2,"bottleMl":1000},"Zucchero a velo":{"bottleCost":2,"bottleMl":1000},"Ginger beer":{"bottleCost":22,"bottleMl":700},"Crema di cocco":{"bottleCost":4,"bottleMl":1000},"Pisco":{"bottleCost":26,"bottleMl":700},"Cynar":{"bottleCost":16,"bottleMl":700},"Liquore alla pesca":{"bottleCost":18,"bottleMl":700},"Liquore alla ciliegia":{"bottleCost":18,"bottleMl":700},"Granatina":{"bottleCost":7,"bottleMl":750},"Rum Demerara":{"bottleCost":22,"bottleMl":700},"Falernum":{"bottleCost":18,"bottleMl":700},"Sciroppo alla cannella":{"bottleCost":7,"bottleMl":750},"Pastis":{"bottleCost":30,"bottleMl":700},"Sciroppo di miele":{"bottleCost":7,"bottleMl":750},"Liquore di more":{"bottleCost":18,"bottleMl":700},"Acqua fredda":{"bottleCost":2,"bottleMl":1000},"Rum dorato":{"bottleCost":22,"bottleMl":700},"Sciroppo di passion fruit":{"bottleCost":7,"bottleMl":750},"Caffè espresso":{"bottleCost":9,"bottleMl":1000},"Fernet":{"bottleCost":16,"bottleMl":700},"Liquore ai lamponi":{"bottleCost":18,"bottleMl":700},"Basilico":{"bottleCost":2,"bottleMl":1000},"Liquore all'arancia":{"bottleCost":2,"bottleMl":1000},"Rum affumicato":{"bottleCost":22,"bottleMl":700},"Liquore alla nocciola":{"bottleCost":18,"bottleMl":700},"Purea di passion fruit":{"bottleCost":4,"bottleMl":1000},"Zenzero fresco":{"bottleCost":2,"bottleMl":1000},"Mezcal":{"bottleCost":42,"bottleMl":700},"Rum bianco overproof":{"bottleCost":22,"bottleMl":700},"Brandy alla pesca":{"bottleCost":30,"bottleMl":700},"Ananas fresco":{"bottleCost":2,"bottleMl":1000},"Menta":{"bottleCost":2,"bottleMl":1000},"Chartreuse gialla":{"bottleCost":48,"bottleMl":700},"Aperol":{"bottleCost":16,"bottleMl":700},"Vino rosso":{"bottleCost":11,"bottleMl":750},"Sale":{"bottleCost":2,"bottleMl":1000},"Soda al pompelmo rosa":{"bottleCost":2.5,"bottleMl":1000},"Amaro Nonino":{"bottleCost":16,"bottleMl":700},"Sciroppo di miele allo zenzero":{"bottleCost":7,"bottleMl":750},"Whisky torbato":{"bottleCost":28,"bottleMl":700},"Vino bianco secco":{"bottleCost":11,"bottleMl":750},"Chiodi di garofano":{"bottleCost":2,"bottleMl":1000},"Vodka alla vaniglia":{"bottleCost":22,"bottleMl":700},"Liquore al passion fruit":{"bottleCost":18,"bottleMl":700},"Zucchero vanigliato":{"bottleCost":2,"bottleMl":1000},"Creme de cassis":{"bottleCost":18,"bottleMl":700},"Sherry Amontillado":{"bottleCost":14,"bottleMl":750},"Sherry Palo Cortado":{"bottleCost":14,"bottleMl":750},"Arancia":{"bottleCost":2,"bottleMl":1000},"Limone":{"bottleCost":2,"bottleMl":1000},"Sciroppo di sambuco":{"bottleCost":7,"bottleMl":750},"Peperoncino rosso":{"bottleCost":2,"bottleMl":1000},"Rhum agricole":{"bottleCost":22,"bottleMl":700},"Liquore al pimento":{"bottleCost":18,"bottleMl":700},"Sciroppo d'agave":{"bottleCost":7,"bottleMl":750},"Orzata":{"bottleCost":7,"bottleMl":750},"Whiskey di segale":{"bottleCost":28,"bottleMl":700},"Grappa bianca":{"bottleCost":30,"bottleMl":700},"Cordiale di camomilla":{"bottleCost":18,"bottleMl":700}};
+const KEY = "mixologyManagerV1";
+let state = load();
+function defaults(){
+  return {costs:JSON.parse(JSON.stringify(DEFAULT_COSTS)),inventory:{},overrides:{},custom:[],
+    menu:{"Negroni":{desc:"Gin, Campari, vermouth rosso",price:10},
+      "Spritz":{desc:"Prosecco, Aperol, soda",price:8},
+      "Espresso Martini":{desc:"Vodka, caffè espresso, liquore al caffè",price:12},
+      "Mojito":{desc:"Rum bianco, lime, menta, soda",price:10},
+      "Margarita":{desc:"Tequila, triple sec, lime",price:11}},
+    venue:"",menuSub:"Carta dei cocktail"};
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return defaults();
+    const s = JSON.parse(raw), d = defaults();
+    return {costs:Object.assign(d.costs,s.costs||{}),inventory:s.inventory||{},overrides:s.overrides||{},
+      custom:s.custom||[],menu:s.menu||{},venue:s.venue||"",menuSub:s.menuSub||"Carta dei cocktail"};
+  }catch(e){ return defaults(); }
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = n => new Intl.NumberFormat(LANG==="en"?"en-GB":"it-IT",{style:"currency",currency:"EUR"}).format(n);
+const pct = n => new Intl.NumberFormat(LANG==="en"?"en-GB":"it-IT",{minimumFractionDigits:0,maximumFractionDigits:1}).format(n)+"%";
+const fmtNum = n => new Intl.NumberFormat(LANG==="en"?"en-GB":"it-IT",{minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
+function allCocktails(){
+  return IBA.concat(state.custom.map(c=>Object.assign({},c,{cat:"Ricette del locale",custom:true})));
+}
+function findCocktail(name){ return allCocktails().find(c=>c.name===name); }
+function eff(c){
+  const o = state.overrides[c.name]||{};
+  const ings = c.ingredients.map((ing,i)=>({
+    n:ing.n, note:ing.note||"",
+    ml:(o.doses && o.doses[i]!==undefined && o.doses[i]!=="") ? Number(o.doses[i]) : ing.ml
+  }));
+  return {price:(o.price!==undefined&&o.price!=="")?Number(o.price):c.price, ingredients:ings};
+}
+function costOf(c){
+  const e = eff(c); let cost=0, missing=0;
+  e.ingredients.forEach(ing=>{
+    if(ing.ml==null) return;
+    const k = state.costs[ing.n];
+    if(k && k.bottleMl>0) cost += ing.ml * k.bottleCost / k.bottleMl; else missing++;
+  });
+  const price=e.price||0;
+  return {cost,price,missing,food:price?cost/price*100:0,margin:price-cost,marginPct:price?(price-cost)/price*100:0};
+}
+function ingLine(ing){
+  return ing.ml!=null ? esc(trIng(ing.n))+" — "+fmtNum(ing.ml)+" ml"
+    : esc(trIng(ing.n))+(ing.note?" — "+esc(trNote(ing.note)):"");
+}
+function moneyTags(c){
+  const m=costOf(c);
+  const cls=m.food<=25?"good":(m.food>35?"bad":"");
+  return '<span class="tag">'+t("price")+' '+eur(m.price)+'</span>'+
+    '<span class="tag">'+t("cost")+' '+eur(m.cost)+'</span>'+
+    '<span class="tag '+cls+'">'+t("foodCost")+' '+pct(m.food)+'</span>'+
+    '<span class="tag">'+t("margin")+' '+eur(m.margin)+'</span>';
+}
+/* ---------- Navigazione ---------- */
+$("tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-tab]"); if(!b) return;
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+b.dataset.tab));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+/* ---------- Catalogo ---------- */
+function renderFilters(){
+  const prev=$("fbase").value;
+  const bases=[...new Set(allCocktails().map(c=>c.base))].sort();
+  $("fbase").innerHTML='<option value="">'+t("allBases")+'</option>'+bases.map(b=>'<option value="'+esc(b)+'">'+esc(trBase(b))+'</option>').join("");
+  $("fbase").value=prev;
+}
+function renderCocktails(){
+  const q=$("q").value.trim().toLowerCase(), cat=$("fcat").value, base=$("fbase").value;
+  const list=allCocktails().filter(c=>{
+    if(cat==="__custom" && !c.custom) return false;
+    if(cat && cat!=="__custom" && c.cat!==cat) return false;
+    if(base && c.base!==base) return false;
+    if(q){
+      const hay=(c.name+" "+c.base+" "+trBase(c.base)+" "+c.cat+" "+trCat(c.cat)+" "+
+        c.ingredients.map(i=>i.n+" "+trIng(i.n)).join(" ")).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  $("counter").innerHTML=t("counter",{total:IBA.length,shown:list.length});
+  $("grid").innerHTML=list.map(c=>{
+    const e=eff(c);
+    return '<article class="card"><div class="cat">'+esc(trCat(c.cat))+' · '+t("base")+' '+esc(trBase(c.base))+'</div>'+
+      '<h3>'+esc(c.name)+'</h3>'+
+      '<div class="meta">'+esc(trTech(c.technique))+' · '+esc(trGlass(c.glass))+'<br>'+t("garnish")+': '+esc(trGarnish(c.garnish||"—"))+'</div>'+
+      '<ul class="ings">'+e.ingredients.map(i=>'<li>'+ingLine(i)+'</li>').join("")+'</ul>'+
+      '<div class="money">'+moneyTags(c)+'</div>'+
+      '<div class="actions"><button class="btn small" data-open="'+esc(c.name)+'">'+t("sheet")+'</button>'+
+      '<button class="btn small light" data-menu="'+esc(c.name)+'">'+t("inMenu")+'</button></div></article>';
+  }).join("") || '<p class="big">'+t("noResults")+'</p>';
+}
+["q","fcat","fbase"].forEach(id=>$(id).addEventListener("input",renderCocktails));
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]"), m=e.target.closest("[data-menu]");
+  if(o) openDetail(o.dataset.open);
+  if(m){ addToMenu(m.dataset.menu); }
+});
+/* ---------- Scheda dettaglio ---------- */
+let detailName=null;
+function openDetail(name){
+  const c=findCocktail(name); if(!c) return; detailName=name;
+  const e=eff(c), m=costOf(c);
+  $("sheet").innerHTML=
+    '<button class="close" id="closeModal" aria-label="'+t("close")+'">×</button>'+
+    '<div class="cat">'+esc(trCat(c.cat))+' · '+t("base")+' '+esc(trBase(c.base))+'</div><h2>'+esc(c.name)+'</h2>'+
+    '<p class="meta big">'+esc(trTech(c.technique))+' · '+t("glass")+': '+esc(trGlass(c.glass))+' · '+t("garnish")+': '+esc(trGarnish(c.garnish||"—"))+'</p>'+
+    '<h3>'+t("venueDoses")+'</h3>'+
+    e.ingredients.map((ing,i)=>'<div class="dose-row"><span>'+esc(trIng(ing.n))+(ing.note?' <em>('+esc(trNote(ing.note))+')</em>':'')+'</span>'+
+      '<input type="number" step="2.5" min="0" data-dose="'+i+'" value="'+(ing.ml==null?"":ing.ml)+'" placeholder="—"></div>').join("")+
+    '<div class="two" style="margin-top:16px"><div><label>'+t("sellingPrice")+'</label>'+
+    '<input type="number" step="0.5" min="0" id="detailPrice" value="'+e.price+'"></div>'+
+    '<div><label>'+t("drinkNumbers")+'</label><div class="money" style="margin:4px 0">'+moneyTags(c)+'</div>'+
+    (m.missing?'<div class="meta">'+t("missingCosts",{n:m.missing})+'</div>':"")+'</div></div>'+
+    '<p style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">'+
+    '<button class="btn" id="saveDetail">'+t("saveChanges")+'</button>'+
+    '<button class="btn light" id="resetDetail">'+t("resetIba")+'</button>'+
+    '<button class="btn wine" id="detailMenu">'+t("addToMenu")+'</button></p>';
+  $("modal").classList.add("open");
+  $("closeModal").onclick=closeDetail;
+  $("saveDetail").onclick=()=>{
+    const doses={};
+    document.querySelectorAll("[data-dose]").forEach(inp=>{ doses[inp.dataset.dose]=inp.value; });
+    state.overrides[name]={doses:doses,price:$("detailPrice").value};
+    save(); renderCocktails(); renderMenu(); openDetail(name);
+  };
+  $("resetDetail").onclick=()=>{ delete state.overrides[name]; save(); renderCocktails(); renderMenu(); openDetail(name); };
+  $("detailMenu").onclick=()=>addToMenu(name);
+}
+function closeDetail(){ $("modal").classList.remove("open"); }
+$("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeDetail(); });
+/* ---------- Costi ---------- */
+function renderCosts(){
+  const q=$("costQ").value.trim().toLowerCase();
+  const names=Object.keys(state.costs).sort().filter(n=>!q||n.toLowerCase().includes(q)||trIng(n).toLowerCase().includes(q));
+  $("costBody").innerHTML=names.map(n=>{
+    const k=state.costs[n], per=k.bottleMl>0?k.bottleCost/k.bottleMl:0;
+    return '<tr><td>'+esc(trIng(n))+'</td>'+
+      '<td><input type="number" step="0.5" min="0" data-cost="'+esc(n)+'" value="'+k.bottleCost+'"></td>'+
+      '<td><input type="number" step="10" min="1" data-ml="'+esc(n)+'" value="'+k.bottleMl+'"></td>'+
+      '<td>'+eur(per)+'</td></tr>';
+  }).join("");
+}
+$("costQ").addEventListener("input",renderCosts);
+$("costBody").addEventListener("change",e=>{
+  const inp=e.target;
+  if(inp.dataset.cost) state.costs[inp.dataset.cost].bottleCost=Number(inp.value)||0;
+  if(inp.dataset.ml) state.costs[inp.dataset.ml].bottleMl=Number(inp.value)||1;
+  save(); renderCosts(); renderCocktails(); renderMenu();
+});
+/* ---------- Inventario ---------- */
+function invOf(n){ return state.inventory[n]||{qty:2,threshold:1}; }
+function reorderList(){
+  return Object.keys(state.costs).sort().map(n=>{
+    const v=invOf(n);
+    return {n:n,qty:Number(v.qty)||0,threshold:Number(v.threshold)||0};
+  }).filter(x=>x.qty<=x.threshold)
+    .map(x=>({n:x.n,qty:x.qty,threshold:x.threshold,order:Math.max(1,x.threshold*2-x.qty)}));
+}
+function renderInventory(){
+  const q=$("invQ").value.trim().toLowerCase();
+  const names=Object.keys(state.costs).sort().filter(n=>!q||n.toLowerCase().includes(q)||trIng(n).toLowerCase().includes(q));
+  $("invBody").innerHTML=names.map(n=>{
+    const v=invOf(n), low=(Number(v.qty)||0)<=(Number(v.threshold)||0);
+    return '<tr><td>'+esc(trIng(n))+'</td>'+
+      '<td><input type="number" step="1" min="0" data-qty="'+esc(n)+'" value="'+v.qty+'"></td>'+
+      '<td><input type="number" step="1" min="0" data-thr="'+esc(n)+'" value="'+v.threshold+'"></td>'+
+      '<td>'+(low?'<span class="tag bad">'+t("reorder")+'</span>':'<span class="tag good">'+t("ok")+'</span>')+'</td></tr>';
+  }).join("");
+  const r=reorderList();
+  $("statAlerts").textContent=r.length;
+  $("alertBox").innerHTML=r.length
+    ? '<div class="alert">'+t("invAlert",{n:r.length})+'</div>'
+    : '<div class="okbox">'+t("invOk")+'</div>';
+  $("orderList").className=r.length?"alert":"okbox";
+  $("orderList").innerHTML=r.length
+    ? r.map(x=>t("orderLine",{name:esc(trIng(x.n)),qty:x.qty,threshold:x.threshold,order:x.order})).join("<br>")
+    : t("noReorder");
+}
+$("invQ").addEventListener("input",renderInventory);
+$("invBody").addEventListener("change",e=>{
+  const inp=e.target, name=inp.dataset.qty||inp.dataset.thr; if(!name) return;
+  const v=invOf(name);
+  if(inp.dataset.qty) v.qty=Number(inp.value)||0;
+  if(inp.dataset.thr) v.threshold=Number(inp.value)||0;
+  state.inventory[name]=v; save(); renderInventory();
+});
+$("copyOrders").onclick=()=>{
+  const r=reorderList();
+  const text=r.length?(t("orderListTitle")+" — "+(state.venue||t("venueFallback"))+"\n"+r.map(x=>t("orderCopyLine",{name:trIng(x.n),order:x.order,qty:x.qty})).join("\n")):t("noReorder");
+  if(navigator.clipboard) navigator.clipboard.writeText(text);
+  $("copyOrders").textContent=t("copied");
+  setTimeout(()=>$("copyOrders").textContent=t("copyOrders"),1600);
+};
+/* ---------- Batch ---------- */
+function renderBatchOptions(){
+  const prev=$("batchSel").value;
+  $("batchSel").innerHTML=allCocktails().map(c=>'<option>'+esc(c.name)+'</option>').join("");
+  if(prev) $("batchSel").value=prev;
+}
+function calcBatch(){
+  const c=findCocktail($("batchSel").value); if(!c) return;
+  const n=Math.max(1,Number($("batchN").value)||1), e=eff(c), m=costOf(c);
+  const rows=e.ingredients.map(ing=>{
+    if(ing.ml==null) return '<tr><td>'+esc(trIng(ing.n))+'</td><td>'+esc(ing.note?trNote(ing.note):t("toTaste"))+'</td><td>—</td></tr>';
+    const tot=ing.ml*n;
+    return '<tr><td>'+esc(trIng(ing.n))+'</td><td>'+fmtNum(ing.ml)+' ml</td><td><b>'+
+      (tot>=1000?fmtNum(Math.round(tot)/1000)+" L":fmtNum(Math.round(tot))+" ml")+'</b></td></tr>';
+  }).join("");
+  $("batchOut").innerHTML='<h3>'+t("batchTitle",{name:esc(c.name),n:n})+'</h3>'+
+    '<div class="tablewrap"><table><thead><tr><th>'+t("ingredient")+'</th><th>'+t("perDrink")+'</th><th>'+t("batchTotal")+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p class="big">'+t("batchSummary",{cost:eur(m.cost*n),revenue:eur(m.price*n),margin:eur(m.margin*n)})+'</p>'+
+    '<p class="lead">'+t("batchTip")+'</p>';
+}
+$("batchBtn").onclick=calcBatch;
+/* ---------- Menu ---------- */
+function addToMenu(name){
+  const c=findCocktail(name); if(!c) return;
+  if(!state.menu[name]){
+    const e=eff(c);
+    state.menu[name]={desc:e.ingredients.map(i=>i.n).join(", "),price:e.price};
+    save(); renderMenu();
+  }
+  alert(t("addedToMenu",{name:name}));
+}
+function renderMenu(){
+  $("venueName").value=state.venue||""; $("menuSub").value=trMenuSub(state.menuSub);
+  const names=Object.keys(state.menu);
+  $("menuEditor").innerHTML=names.length?names.map(n=>{
+    const it=state.menu[n];
+    return '<div class="card" style="margin-bottom:12px"><h3>'+esc(n)+'</h3>'+
+      '<div class="two"><div><label>'+t("menuDescLabel")+'</label><input data-mdesc="'+esc(n)+'" value="'+esc(trDesc(it.desc))+'"></div>'+
+      '<div><label>'+t("menuPriceLabel")+'</label><input type="number" step="0.5" min="0" data-mprice="'+esc(n)+'" value="'+it.price+'"></div></div>'+
+      '<p><button class="btn small light" data-mremove="'+esc(n)+'">'+t("removeFromMenu")+'</button></p></div>';
+  }).join(""):'<p class="big">'+t("menuEmpty")+'</p>';
+  $("printArea").innerHTML='<div class="cat">'+t("fromTheBar")+'</div>'+
+    '<div class="venue">'+esc(state.venue||t("yourVenue"))+'</div>'+
+    '<div class="menu-sub">'+esc(trMenuSub(state.menuSub))+'</div><div class="rule">◆</div>'+
+    (names.length?names.map(n=>{
+      const it=state.menu[n];
+      return '<div class="menu-item"><h4>'+esc(n)+'</h4><div class="mp">'+eur(Number(it.price)||0)+'</div><p>'+esc(trDesc(it.desc))+'</p></div>';
+    }).join(""):'<p class="menu-sub">'+t("menuPreviewEmpty")+'</p>')+
+    '<div class="rule">❦</div><p class="menu-sub">'+t("drinkResponsibly")+'</p>';
+}
+$("venueName").addEventListener("input",e=>{state.venue=e.target.value;save();renderMenuPreviewOnly();});
+$("menuSub").addEventListener("input",e=>{state.menuSub=e.target.value;save();renderMenuPreviewOnly();});
+function renderMenuPreviewOnly(){
+  const names=Object.keys(state.menu);
+  $("printArea").innerHTML='<div class="cat">'+t("fromTheBar")+'</div>'+
+    '<div class="venue">'+esc(state.venue||t("yourVenue"))+'</div>'+
+    '<div class="menu-sub">'+esc(trMenuSub(state.menuSub))+'</div><div class="rule">◆</div>'+
+    (names.length?names.map(n=>{const it=state.menu[n];
+      return '<div class="menu-item"><h4>'+esc(n)+'</h4><div class="mp">'+eur(Number(it.price)||0)+'</div><p>'+esc(trDesc(it.desc))+'</p></div>';}).join("")
+      :'<p class="menu-sub">'+t("menuPreviewEmpty")+'</p>')+
+    '<div class="rule">❦</div><p class="menu-sub">'+t("drinkResponsibly")+'</p>';
+}
+$("menuEditor").addEventListener("change",e=>{
+  const inp=e.target;
+  if(inp.dataset.mdesc) state.menu[inp.dataset.mdesc].desc=inp.value;
+  if(inp.dataset.mprice) state.menu[inp.dataset.mprice].price=Number(inp.value)||0;
+  save(); renderMenuPreviewOnly();
+});
+$("menuEditor").addEventListener("click",e=>{
+  const b=e.target.closest("[data-mremove]"); if(!b) return;
+  delete state.menu[b.dataset.mremove]; save(); renderMenu();
+});
+/* ---------- Quiz ---------- */
+let quiz=null;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function makeQuiz(){
+  const pool=shuffle(IBA.slice()).slice(0,10);
+  const allIng=[...new Set(IBA.flatMap(c=>c.ingredients.map(i=>i.n)))];
+  const bases=[...new Set(IBA.map(c=>c.base))];
+  const glasses=[...new Set(IBA.map(c=>c.glass))];
+  const techs=[...new Set(IBA.map(c=>c.technique))];
+  quiz={idx:0,score:0,qs:pool.map((c,i)=>{
+    const type=i%4; let kind,correct,opts;
+    if(type===0){ kind="base"; correct=c.base;
+      opts=shuffle([correct].concat(shuffle(bases.filter(b=>b!==correct)).slice(0,3))); }
+    else if(type===1){ const ing=c.ingredients[Math.floor(Math.random()*c.ingredients.length)].n;
+      kind="ingredient"; correct=ing;
+      const mine=new Set(c.ingredients.map(x=>x.n));
+      opts=shuffle([correct].concat(shuffle(allIng.filter(x=>!mine.has(x))).slice(0,3))); }
+    else if(type===2){ kind="glass"; correct=c.glass;
+      opts=shuffle([correct].concat(shuffle(glasses.filter(g=>g!==correct)).slice(0,3))); }
+    else { kind="technique"; correct=c.technique;
+      opts=shuffle([correct].concat(shuffle(techs.filter(x=>x!==correct)).slice(0,3))); }
+    return {kind:kind,correct:correct,opts:opts,name:c.name};
+  })};
+  renderQuiz();
+}
+function renderQuiz(){
+  if(!quiz) return;
+  if(quiz.idx>=quiz.qs.length){
+    const msg=quiz.score>=8?t("quizGreat"):quiz.score>=5?t("quizGood"):t("quizRetry");
+    $("quizBox").innerHTML='<p class="center big">'+t("quizFinal")+'</p><p class="center" style="font-size:52px;margin:6px 0;color:var(--bordeaux)"><b>'+
+      quiz.score+" / "+quiz.qs.length+'</b></p><p class="center big">'+msg+'</p>'+
+      '<p class="center"><button class="btn wine" id="quizAgain">'+t("quizAgain")+'</button></p>';
+    $("quizAgain").onclick=makeQuiz; return;
+  }
+  const cur=quiz.qs[quiz.idx];
+  const trOpt=o=>cur.kind==="base"?trBase(o):cur.kind==="ingredient"?trIng(o):cur.kind==="glass"?trGlass(o):trTech(o);
+  const qKey=cur.kind==="base"?"qBase":cur.kind==="ingredient"?"qIngredient":cur.kind==="glass"?"qGlass":"qTechnique";
+  $("quizBox").innerHTML='<p class="meta">'+t("quizProgress",{i:quiz.idx+1,total:quiz.qs.length,score:quiz.score})+'</p>'+
+    '<h3 style="font-size:26px">'+esc(t(qKey,{name:cur.name}))+'</h3>'+
+    cur.opts.map(o=>'<button class="quizopt" data-opt="'+esc(o)+'">'+esc(trOpt(o))+'</button>').join("")+
+    '<div id="quizFeed"></div>';
+  document.querySelectorAll(".quizopt").forEach(b=>b.onclick=()=>{
+    const ok=b.dataset.opt===cur.correct;
+    if(ok) quiz.score++;
+    document.querySelectorAll(".quizopt").forEach(x=>{
+      x.disabled=true;
+      if(x.dataset.opt===cur.correct) x.classList.add("correct");
+      else if(x===b) x.classList.add("wrong");
+    });
+    $("quizFeed").innerHTML='<p class="big">'+(ok?t("quizExact"):t("quizWrong",{correct:esc(trOpt(cur.correct))}))+'</p>'+
+      '<button class="btn" id="quizNext">'+(quiz.idx+1>=quiz.qs.length?t("quizSeeScore"):t("quizNext"))+'</button>';
+    $("quizNext").onclick=()=>{quiz.idx++;renderQuiz();};
+  });
+}
+$("quizStart").onclick=makeQuiz;
+/* ---------- Ricette custom ---------- */
+function renderCustom(){
+  $("statCustom").textContent=state.custom.length;
+  $("customList").innerHTML=state.custom.length?state.custom.map((c,i)=>
+    '<div class="card" style="margin-bottom:12px"><h3>'+esc(c.name)+'</h3>'+
+    '<div class="meta">'+t("customBase",{base:esc(trBase(c.base))})+' · '+esc(trTech(c.technique))+' · '+esc(trGlass(c.glass))+'</div>'+
+    '<ul class="ings">'+c.ingredients.map(x=>'<li>'+ingLine(x)+'</li>').join("")+'</ul>'+
+    '<div class="money">'+moneyTags(findCocktail(c.name))+'</div>'+
+    '<button class="btn small light" data-delcustom="'+i+'">'+t("deleteRecipe")+'</button></div>').join("")
+    :'<p class="big">'+t("noCustom")+'</p>';
+}
+$("customForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const ings=String(f.get("ingredients")).split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const parts=l.split(","); const ml=parts.length>1?parseFloat(parts[parts.length-1].replace(",",".")):NaN;
+    const name=(parts.length>1?parts.slice(0,-1).join(","):l).trim();
+    return isNaN(ml)?{n:name,ml:null,note:"a piacere"}:{n:name,ml:ml};
+  });
+  const rec={name:String(f.get("name")).trim(),base:String(f.get("base")||"Altro").trim()||"Altro",
+    glass:String(f.get("glass")||"—").trim(),technique:String(f.get("technique")||"—").trim(),
+    garnish:String(f.get("garnish")||"—").trim(),price:Number(f.get("price"))||10,ingredients:ings};
+  if(!rec.name||!ings.length) return;
+  if(findCocktail(rec.name)){ alert(t("duplicateName")); return; }
+  ings.forEach(i=>{ if(!state.costs[i.n]) state.costs[i.n]={bottleCost:15,bottleMl:700}; });
+  state.custom.push(rec); save();
+  e.target.reset(); renderFilters(); renderCocktails(); renderCustom(); renderCosts(); renderInventory(); renderBatchOptions();
+  alert(t("addedToCatalog",{name:rec.name}));
+});
+$("customList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-delcustom]"); if(!b) return;
+  const rec=state.custom[Number(b.dataset.delcustom)];
+  if(rec && confirm(t("confirmDelete",{name:rec.name}))){
+    state.custom.splice(Number(b.dataset.delcustom),1);
+    delete state.menu[rec.name]; delete state.overrides[rec.name];
+    save(); renderFilters(); renderCocktails(); renderCustom(); renderMenu(); renderBatchOptions();
+  }
+});
+/* ---------- Backup ---------- */
+$("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="mixology-manager-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",e=>{
+  const file=e.target.files[0]; if(!file) return;
+  file.text().then(t=>{
+    const s=JSON.parse(t);
+    if(!s||typeof s!=="object") throw new Error("formato");
+    state={costs:Object.assign(defaults().costs,s.costs||{}),inventory:s.inventory||{},
+      overrides:s.overrides||{},custom:s.custom||[],menu:s.menu||{},
+      venue:s.venue||"",menuSub:s.menuSub||"Carta dei cocktail"};
+    save(); init(); alert(t("backupImported"));
+  }).catch(()=>alert(t("backupInvalid")));
+});
+$("resetBtn").onclick=()=>{
+  if(confirm(t("confirmReset"))){
+    state=defaults(); save(); init(); alert(t("dataReset"));
+  }
+};
+/* ---------- Cambio lingua / Language switch ---------- */
+function applyLanguage(lang){
+  LANG=(lang==="en")?"en":"it";
+  try{ localStorage.setItem(LANG_KEY,LANG); }catch(e){}
+  const modalOpen=$("modal").classList.contains("open")&&detailName;
+  let savedDoses=null,savedPrice=null;
+  if(modalOpen){
+    savedDoses={};
+    document.querySelectorAll("[data-dose]").forEach(inp=>{ savedDoses[inp.dataset.dose]=inp.value; });
+    const dp=$("detailPrice"); if(dp) savedPrice=dp.value;
+  }
+  const batchHadOutput=$("batchOut").innerHTML.trim()!=="";
+  applyStaticLang();
+  renderFilters(); renderCocktails(); renderCosts(); renderInventory();
+  renderBatchOptions(); renderMenu(); renderCustom();
+  if(batchHadOutput) calcBatch();
+  if(quiz) renderQuiz();
+  if(modalOpen){
+    openDetail(detailName);
+    document.querySelectorAll("[data-dose]").forEach(inp=>{
+      if(savedDoses[inp.dataset.dose]!==undefined) inp.value=savedDoses[inp.dataset.dose];
+    });
+    if(savedPrice!==null&&$("detailPrice")) $("detailPrice").value=savedPrice;
+  }
+}
+document.querySelectorAll("[data-lang-btn]").forEach(b=>{
+  b.addEventListener("click",()=>applyLanguage(b.dataset.langBtn));
+});
+/* ---------- Avvio ---------- */
+function init(){
+  $("statIba").textContent=IBA.length;
+  applyStaticLang();
+  renderFilters(); renderCocktails(); renderCosts(); renderInventory();
+  renderBatchOptions(); renderMenu(); renderCustom();
+}
+init();
+</script>
+</body>
+</html>
